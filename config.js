@@ -10,7 +10,7 @@ window.NEXITE_CONFIG = {
   CONTACT_EMAIL: "support@nexitecinema.in",
 
   // 1. TMDB v3 API Key (Daily trending metadata ke liye - optional)
-  TMDB_API_KEY: "",
+  TMDB_API_KEY: "00495216b43e792bb46b7287294feb51",
   TMDB_REGION: "IN",
   TMDB_LANGUAGE: "en-US",
 
