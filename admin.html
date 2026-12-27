@@ -4,349 +4,367 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#FFFFFF" />
-  <title>Admin Panel — Nexitecinema</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23D71920'/%3E%3Crect x='9' y='9' width='46' height='46' rx='10' fill='%23172033'/%3E%3Cpath d='M26 21L42 32L26 43V21Z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>Admin — Nexitecinema</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg-page:#F5F7FB; --bg-surface:#FFF; --bg-subtle:#EDF1F7; --border:#E2E8F0; --red:#D71920; --red-h:#B71319; --navy:#172033; --text:#172033; --muted:#64748B; }
+    :root { --bg:#F6F8FC; --border:rgba(15,23,42,.09); --brand:#E11D2E; --ink:#0F172A; --ink2:#475569; }
     *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:'Inter',system-ui,sans-serif; background:var(--bg-page); color:var(--text); padding-bottom:40px; }
+    body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--ink); padding-bottom:44px; }
+    h1,h2,h3,h4 { font-family:'Plus Jakarta Sans',sans-serif; }
     a { color:inherit; text-decoration:none; }
     button,input,select,textarea { font-family:inherit; outline:none; }
-    .container { width:100%; max-width:1100px; margin:0 auto; padding:0 16px; }
-    .site-header { position:sticky; top:0; z-index:90; background:#fff; border-bottom:1px solid var(--border); }
-    .header-inner { height:64px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
-    .brand-logo-svg { height:36px; width:auto; display:block; }
-    .sync-pill { background:var(--bg-subtle); padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700; }
-    .btn-primary { background:var(--red); color:#fff; border:none; border-radius:10px; padding:10px 18px; font-size:14px; font-weight:600; cursor:pointer; }
-    .btn-primary:hover { background:var(--red-h); }
-    .btn-secondary { background:var(--navy); color:#fff; border:none; border-radius:10px; padding:10px 18px; font-size:14px; font-weight:600; cursor:pointer; }
-    .btn-outline { background:#fff; color:var(--text); border:1.5px solid var(--border); border-radius:10px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer; }
-    .admin-card { background:#fff; border:1px solid var(--border); border-radius:16px; padding:20px; margin-bottom:20px; }
-    .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:20px; }
-    @media(min-width:768px){ .stats { grid-template-columns:repeat(4,1fr); } }
-    .stat-card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:16px; }
-    .stat-label { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; }
-    .stat-value { font-size:24px; font-weight:800; color:var(--navy); margin-top:4px; }
-    .admin-tabs { display:flex; gap:8px; overflow-x:auto; margin-bottom:16px; padding-bottom:4px; }
-    .chip { flex-shrink:0; padding:8px 16px; border-radius:999px; border:1px solid var(--border); background:#fff; color:var(--muted); font-size:13.5px; font-weight:600; cursor:pointer; }
-    .chip.active { background:var(--red); border-color:var(--red); color:#fff; }
-    .form-grid { display:grid; grid-template-columns:1fr; gap:12px; }
-    @media(min-width:680px){ .form-grid { grid-template-columns:1fr 1fr; } }
-    .form-group { margin-bottom:14px; }
-    .form-label { display:block; font-size:13px; font-weight:700; color:var(--navy); margin-bottom:6px; }
-    .form-control { width:100%; padding:10px 13px; border:1.5px solid var(--border); border-radius:10px; font-size:14px; }
-    .form-control:focus { border-color:var(--red); }
-    .history-list { display:flex; flex-direction:column; gap:10px; }
-    .history-item { background:#fff; border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; align-items:center; gap:12px; }
-    .history-thumb { width:48px; height:68px; border-radius:8px; object-fit:cover; background:var(--bg-subtle); flex-shrink:0; }
-    .history-info { flex:1; min-width:0; }
-    .history-info h4 { font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .history-info p { font-size:12px; color:var(--muted); }
-    .tmdb-item { display:flex; align-items:center; gap:10px; padding:8px; border:1px solid var(--border); border-radius:10px; margin-top:8px; background:var(--bg-page); }
-    .tmdb-item img { width:38px; height:56px; object-fit:cover; border-radius:6px; }
-    .toast-container { position:fixed; top:76px; right:16px; z-index:300; display:flex; flex-direction:column; gap:8px; }
-    .toast { background:var(--navy); color:#fff; padding:12px 16px; border-radius:10px; font-size:13.5px; font-weight:600; border-left:4px solid var(--red); }
-    .toast.success { border-left-color:#22C55E; }
+    .container { max-width:1040px; margin:0 auto; padding:0 16px; }
+    header { background:#FFF; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:50; }
+    .hd { height:64px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .hd img { height:34px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:10px; padding:10px 16px; font-size:13.5px; font-weight:600; cursor:pointer; border:none; }
+    .btn-primary { background:var(--brand); color:#FFF; }
+    .btn-dark { background:var(--ink); color:#FFF; }
+    .btn-ghost { background:#FFF; color:var(--ink); border:1px solid rgba(15,23,42,.16); }
+    .card { background:#FFF; border:1px solid var(--border); border-radius:18px; padding:22px; margin-bottom:20px; }
+    .tabs { display:flex; gap:8px; overflow-x:auto; margin-bottom:16px; }
+    .tab { flex-shrink:0; padding:8px 16px; border-radius:999px; border:1px solid var(--border); background:#FFF; color:var(--ink2); font-size:13px; font-weight:600; cursor:pointer; }
+    .tab.active { background:var(--ink); border-color:var(--ink); color:#FFF; }
+    .grid-2 { display:grid; grid-template-columns:1fr; gap:12px; }
+    @media(min-width:680px){ .grid-2 { grid-template-columns:1fr 1fr; } }
+    .group { margin-bottom:14px; }
+    label { display:block; font-size:13px; font-weight:700; margin-bottom:6px; }
+    .ctrl { width:100%; padding:10px 12px; border:1.5px solid rgba(15,23,42,.15); border-radius:10px; font-size:14px; }
+    .ctrl:focus { border-color:var(--brand); }
+    .list { display:flex; flex-direction:column; gap:10px; }
+    .row { background:#FFF; border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; align-items:center; gap:12px; }
+    .thumb { width:46px; height:66px; border-radius:7px; object-fit:cover; background:#EEF2F7; flex-shrink:0; }
+    .alert { display:none; padding:10px 12px; border-radius:10px; font-size:13px; font-weight:600; margin-bottom:14px; }
+    .alert.err { display:block; background:#FEF2F2; color:#991B1B; border:1px solid #FECACA; }
+    .toast-wrap { position:fixed; top:74px; right:16px; z-index:200; display:flex; flex-direction:column; gap:8px; }
+    .toast { background:var(--ink); color:#FFF; padding:12px 16px; border-radius:11px; font-size:13px; font-weight:600; border-left:4px solid var(--brand); }
+    .toast.ok { border-left-color:#10B981; }
   </style>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="index.html">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 268 56" fill="none" class="brand-logo-svg">
-          <rect x="2" y="4" width="48" height="48" rx="13" fill="#D71920"/>
-          <rect x="9" y="11" width="34" height="34" rx="8" fill="#172033"/>
-          <path d="M22.5 19.5L33.5 28L22.5 36.5V19.5Z" fill="#FFF"/>
-          <text x="62" y="31" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="900" fill="#172033">NEXITE<tspan fill="#D71920">CINEMA</tspan></text>
-          <text x="63" y="45" font-family="Inter,Arial,sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.4" fill="#64748B">ADMIN PANEL</text>
-        </svg>
-      </a>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <span class="sync-pill" id="adminSyncBadge">Checking...</span>
-        <a href="index.html" class="btn-outline">View App</a>
+  <header>
+    <div class="container hd">
+      <a href="index.html"><img src="logo.svg" alt="Nexitecinema" /></a>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="index.html" class="btn btn-ghost">Live Site</a>
+        <button type="button" class="btn btn-ghost" id="signOutBtn" style="display:none;color:var(--brand);" onclick="signOutAdmin()">Sign Out</button>
       </div>
     </div>
   </header>
 
   <main class="container" style="margin-top:24px;">
-    <section id="adminLoginGate" class="admin-card" style="max-width:440px; margin:30px auto;">
-      <h2 style="font-size:20px; font-weight:800; margin-bottom:6px;">Admin Dashboard Access</h2>
-      <p style="font-size:13.5px; color:var(--muted); margin-bottom:16px;">Admin PIN (default: <strong>2026</strong>) dalein ya authorized Google account se sign in karein.</p>
-      <form onsubmit="unlockWithPin(event)">
-        <div class="form-group"><label class="form-label">Admin PIN</label><input type="password" id="adminPinInput" class="form-control" placeholder="Enter PIN" required /></div>
-        <button type="submit" class="btn-primary" style="width:100%; height:44px; margin-bottom:10px;">Unlock Dashboard</button>
-      </form>
-      <button type="button" class="btn-outline" style="width:100%; height:44px;" onclick="unlockWithGoogle()">Sign in with Google Admin</button>
+    <!-- Google-Only Admin Auth Gate (No PIN) -->
+    <section id="authGate" class="card" style="max-width:440px;margin:32px auto;text-align:center;">
+      <h2 style="font-size:20px;margin-bottom:8px;">Admin Authentication</h2>
+      <p style="font-size:13.5px;color:var(--ink2);margin-bottom:18px;">Sign in with your authorized Google account. Admin access is verified via Firebase UID in Firestore Security Rules.</p>
+      <div id="gateErr" class="alert"></div>
+      <button type="button" class="btn btn-primary" style="width:100%;height:46px;" onclick="loginGoogleAdmin()">Sign in with Google</button>
     </section>
 
-    <div id="adminDashboard" style="display:none;">
-      <div class="stats">
-        <div class="stat-card"><div class="stat-label">Movies</div><div class="stat-value" id="statMoviesCount">0</div></div>
-        <div class="stat-card"><div class="stat-label">Requests</div><div class="stat-value" id="statReqCount">0</div></div>
-        <div class="stat-card"><div class="stat-label">TMDB Feed</div><div class="stat-value" id="statTmdbState" style="font-size:17px;margin-top:8px;">—</div></div>
-        <div class="stat-card"><div class="stat-label">Cloud Sync</div><div class="stat-value" id="statCloudState" style="font-size:17px;margin-top:8px;">—</div></div>
+    <div id="dash" style="display:none;">
+      <div class="tabs">
+        <button class="tab active" data-t="add" onclick="openTab('add',this)">Publish Movie</button>
+        <button class="tab" data-t="movies" onclick="openTab('movies',this)">Manage Library (<span id="cMovies">0</span>)</button>
+        <button class="tab" data-t="requests" onclick="openTab('requests',this)">Requests (<span id="cReqs">0</span>)</button>
+        <button class="tab" data-t="messages" onclick="openTab('messages',this)">Contact Messages (<span id="cMsgs">0</span>)</button>
+        <button class="tab" data-t="settings" onclick="openTab('settings',this)">Site Settings</button>
       </div>
 
-      <div class="admin-tabs">
-        <button class="chip active" data-atab="add" onclick="switchAdminTab('add',this)">+ Add / Edit Movie</button>
-        <button class="chip" data-atab="manage" onclick="switchAdminTab('manage',this)">Manage Movies</button>
-        <button class="chip" data-atab="requests" onclick="switchAdminTab('requests',this)">User Requests</button>
-        <button class="chip" data-atab="branding" onclick="switchAdminTab('branding',this)">Logo &amp; Settings</button>
-      </div>
+      <!-- TAB: ADD / EDIT MOVIE -->
+      <section id="tab-add" class="card">
+        <h3 style="margin-bottom:14px;">Publish Movie to Firestore</h3>
+        <form id="movieForm" onsubmit="saveMovie(event)">
+          <input type="hidden" id="editId" value="" />
+          <div class="grid-2">
+            <div class="group"><label>Movie Title *</label><input id="mTitle" class="ctrl" required /></div>
+            <div class="group"><label>TMDB ID (Optional)</label><input id="mTmdb" class="ctrl" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="group"><label>Year</label><input id="mYear" class="ctrl" value="2026" /></div>
+            <div class="group"><label>Rating</label><input id="mRating" class="ctrl" value="8.0" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="group"><label>Language</label><input id="mLang" class="ctrl" value="Hindi" /></div>
+            <div class="group"><label>Category</label><select id="mCat" class="ctrl"><option value="Hindi">Hindi</option><option value="Action">Action</option><option value="Sci-Fi">Sci-Fi</option><option value="Thriller">Thriller</option><option value="Comedy">Comedy</option><option value="Animation">Animation</option></select></div>
+          </div>
+          <div class="grid-2">
+            <div class="group"><label>Poster URL *</label><input id="mPoster" type="url" class="ctrl" required /></div>
+            <div class="group"><label>Backdrop URL</label><input id="mBackdrop" type="url" class="ctrl" /></div>
+          </div>
+          <div class="group"><label>Overview</label><textarea id="mOverview" class="ctrl" rows="3"></textarea></div>
 
-      <section id="atab-add" class="admin-card">
-        <h3 style="font-size:17px; font-weight:800; margin-bottom:14px;">Add Movie with Watch &amp; HD Download Links</h3>
-        <div style="background:var(--bg-page); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:16px;">
-          <label class="form-label">1-Click TMDB Auto-Fill</label>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="tmdbQuickSearch" class="form-control" placeholder="Type movie name..." />
-            <button type="button" class="btn-secondary" onclick="searchTmdbForAdmin()">Fetch</button>
-          </div>
-          <div id="tmdbQuickResults"></div>
-        </div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+          <h4 style="color:var(--brand);margin-bottom:12px;">Streaming &amp; Rights-Verified Downloads</h4>
 
-        <form id="movieForm" onsubmit="saveAdminMovie(event)">
-          <input type="hidden" id="editMovieId" value="" />
-          <div class="form-grid">
-            <div class="form-group"><label class="form-label">Movie Title *</label><input type="text" id="mTitle" class="form-control" required /></div>
-            <div class="form-group"><label class="form-label">TMDB ID (Optional)</label><input type="text" id="mTmdbId" class="form-control" /></div>
+          <div class="group">
+            <label>Download Rights Verification *</label>
+            <select id="mRights" class="ctrl" onchange="toggleDownloadFields()">
+              <option value="none">No Download Rights (Hide Download Button)</option>
+              <option value="own">Original / Owned Content (Show Download Button)</option>
+              <option value="cc">Creative Commons Licensed (Show Download Button)</option>
+              <option value="public_domain">Public Domain (Show Download Button)</option>
+            </select>
           </div>
-          <div class="form-grid">
-            <div class="form-group"><label class="form-label">Year</label><input type="text" id="mYear" class="form-control" value="2026" /></div>
-            <div class="form-group"><label class="form-label">Rating</label><input type="text" id="mRating" class="form-control" value="8.2" /></div>
-          </div>
-          <div class="form-grid">
-            <div class="form-group"><label class="form-label">Language</label><input type="text" id="mLanguage" class="form-control" value="Hindi" /></div>
-            <div class="form-group"><label class="form-label">Category</label><select id="mCategory" class="form-control"><option value="Hindi">Hindi / Bollywood</option><option value="Action">Action</option><option value="Comedy">Comedy</option><option value="Thriller">Thriller</option><option value="Sci-Fi">Sci-Fi</option><option value="Animation">Animation</option></select></div>
-          </div>
-          <div class="form-grid">
-            <div class="form-group"><label class="form-label">Poster URL *</label><input type="url" id="mPoster" class="form-control" required /></div>
-            <div class="form-group"><label class="form-label">Backdrop URL</label><input type="url" id="mBackdrop" class="form-control" /></div>
-          </div>
-          <div class="form-group"><label class="form-label">Overview</label><textarea id="mOverview" class="form-control" rows="3"></textarea></div>
 
-          <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
-          <h4 style="font-size:15px; font-weight:800; color:var(--red); margin-bottom:12px;">Watch &amp; Download Links</h4>
-          <div class="form-grid">
-            <div class="form-group"><label class="form-label">Online Stream URL (.mp4 / .m3u8 / embed)</label><input type="url" id="mStreamUrl" class="form-control" /></div>
-            <div class="form-group"><label class="form-label">YouTube Trailer ID</label><input type="text" id="mTrailerKey" class="form-control" /></div>
+          <div class="grid-2">
+            <div class="group"><label>Stream URL (.mp4 / .m3u8 / embed)</label><input id="mStream" type="url" class="ctrl" /></div>
+            <div class="group"><label>YouTube Trailer ID</label><input id="mTrailer" class="ctrl" /></div>
           </div>
-          <div class="form-grid">
-            <div class="form-group"><label class="form-label">480p Download Link</label><input type="url" id="mDl480" class="form-control" /></div>
-            <div class="form-group"><label class="form-label">480p Size</label><input type="text" id="mSize480" class="form-control" value="450 MB" /></div>
+
+          <div id="dlFieldsWrap" style="display:none;">
+            <div class="grid-2">
+              <div class="group"><label>480p Direct File URL</label><input id="mDl480" type="url" class="ctrl" /></div>
+              <div class="group"><label>480p Size</label><input id="mSize480" class="ctrl" value="450 MB" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="group"><label>720p Direct File URL</label><input id="mDl720" type="url" class="ctrl" /></div>
+              <div class="group"><label>720p Size</label><input id="mSize720" class="ctrl" value="1.1 GB" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="group"><label>1080p Direct File URL</label><input id="mDl1080" type="url" class="ctrl" /></div>
+              <div class="group"><label>1080p Size</label><input id="mSize1080" class="ctrl" value="2.2 GB" /></div>
+            </div>
           </div>
-          <div class="form-grid">
-            <div class="form-group"><label class="form-label">720p HD Download Link</label><input type="url" id="mDl720" class="form-control" /></div>
-            <div class="form-group"><label class="form-label">720p Size</label><input type="text" id="mSize720" class="form-control" value="1.1 GB" /></div>
+
+          <div class="group" style="display:flex;align-items:center;gap:8px;">
+            <input type="checkbox" id="mFeatured" style="width:18px;height:18px;" />
+            <label for="mFeatured" style="margin:0;">Feature in Hero Banner</label>
           </div>
-          <div class="form-grid">
-            <div class="form-group"><label class="form-label">1080p Full HD Download Link</label><input type="url" id="mDl1080" class="form-control" /></div>
-            <div class="form-group"><label class="form-label">1080p Size</label><input type="text" id="mSize1080" class="form-control" value="2.3 GB" /></div>
-          </div>
-          <div class="form-group" style="display:flex; align-items:center; gap:8px;">
-            <input type="checkbox" id="mFeatured" style="width:18px; height:18px;" />
-            <label for="mFeatured" style="font-size:14px; font-weight:700;">Show in Top Hero Featured Slider</label>
-          </div>
-          <div style="display:flex; gap:10px;">
-            <button type="submit" class="btn-primary" id="saveMovieBtn">Publish Movie Live</button>
-            <button type="button" class="btn-outline" onclick="resetMovieForm()">Reset</button>
+          <div style="display:flex;gap:10px;">
+            <button type="submit" class="btn btn-primary" id="saveBtn">Publish to Firestore</button>
+            <button type="button" class="btn btn-ghost" onclick="resetForm()">Reset</button>
           </div>
         </form>
       </section>
 
-      <section id="atab-manage" class="admin-card" style="display:none;">
-        <h3 style="font-size:17px; font-weight:800; margin-bottom:14px;">Published Movies</h3>
-        <div id="adminMoviesList" class="history-list"></div>
-      </section>
+      <section id="tab-movies" class="card" style="display:none;"><h3 style="margin-bottom:14px;">Published Movies</h3><div id="moviesList" class="list"></div></section>
+      <section id="tab-requests" class="card" style="display:none;"><h3 style="margin-bottom:14px;">User Requests</h3><div id="reqsList" class="list"></div></section>
+      <section id="tab-messages" class="card" style="display:none;"><h3 style="margin-bottom:14px;">Contact Messages</h3><div id="msgsList" class="list"></div></section>
 
-      <section id="atab-requests" class="admin-card" style="display:none;">
-        <h3 style="font-size:17px; font-weight:800; margin-bottom:14px;">User Movie Requests</h3>
-        <div id="adminRequestsList" class="history-list"></div>
-      </section>
-
-      <section id="atab-branding" class="admin-card" style="display:none;">
-        <h3 style="font-size:17px; font-weight:800; margin-bottom:14px;">Branding &amp; Logo</h3>
-        <form onsubmit="saveBrandingSettings(event)">
-          <div class="form-group"><label class="form-label">App Name</label><input type="text" id="sAppName" class="form-control" /></div>
-          <div class="form-group"><label class="form-label">Custom Logo URL (Blank = Built-in Logo)</label><input type="text" id="sLogoUrl" class="form-control" placeholder="https://..." /></div>
-          <div class="form-group"><label class="form-label">Top Announcement Bar Text</label><input type="text" id="sAnnouncement" class="form-control" /></div>
-          <div class="form-grid">
-            <div class="form-group"><label class="form-label">Telegram URL</label><input type="url" id="sTelegram" class="form-control" /></div>
-            <div class="form-group"><label class="form-label">Instagram URL</label><input type="url" id="sInstagram" class="form-control" /></div>
+      <section id="tab-settings" class="card" style="display:none;">
+        <h3 style="margin-bottom:14px;">Site Settings</h3>
+        <form onsubmit="saveSettings(event)">
+          <div class="group"><label>App Name</label><input id="sName" class="ctrl" /></div>
+          <div class="grid-2">
+            <div class="group"><label>Telegram URL</label><input id="sTg" type="url" class="ctrl" /></div>
+            <div class="group"><label>Instagram URL</label><input id="sIg" type="url" class="ctrl" /></div>
           </div>
-          <button type="submit" class="btn-primary">Save Branding Live</button>
+          <button type="submit" class="btn btn-primary">Save to Firestore</button>
         </form>
       </section>
     </div>
   </main>
 
-  <div class="toast-container" id="toastContainer"></div>
+  <div class="toast-wrap" id="toastWrap"></div>
   <script src="config.js"></script>
   <script>
   (function () {
-    const FALLBACK = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 600'%3E%3Crect width='400' height='600' fill='%23172033'/%3E%3C/svg%3E";
-    const CFG = window.NEXITE_CONFIG || { APP_NAME:"Nexitecinema", ADMIN_PIN:"2026" };
-    const TMDB = "https://api.themoviedb.org/3";
-    const LS = { MOVIES:"nx_custom_movies_v2", SET:"nx_site_settings_v2", REQ:"nx_requests_v2" };
-    let db=null, auth=null, fbReady=false, movies=[], reqs=[];
+    const CFG = window.NEXITE_CONFIG || {};
+    let db = null, auth = null, movies = [], reqs = [], msgs = [];
 
     document.addEventListener("DOMContentLoaded", () => {
-      try {
-        const fb = CFG.FIREBASE;
-        if (fb?.apiKey && fb?.projectId && window.firebase) {
-          if (!firebase.apps.length) firebase.initializeApp(fb);
-          db = firebase.firestore(); auth = firebase.auth(); fbReady = true;
+      if (!CFG.FIREBASE?.apiKey || !CFG.FIREBASE?.projectId) {
+        showGateErr("Firebase config missing in config.js. Add your Firebase keys first.");
+        return;
+      }
+      if (!firebase.apps.length) firebase.initializeApp(CFG.FIREBASE);
+      db = firebase.firestore();
+      auth = firebase.auth();
+      auth.getRedirectResult().catch(() => {});
+
+      auth.onAuthStateChanged(async u => {
+        if (!u) { showGate(); return; }
+        const allowed = (CFG.ADMIN_UIDS || []).includes(u.uid);
+        if (!allowed) {
+          showGateErr("Access denied. Your UID (" + u.uid + ") is not authorized as Admin.");
+          await auth.signOut();
+          return;
         }
-      } catch {}
-      document.getElementById("adminSyncBadge").innerHTML = fbReady ? '<span style="color:#0F9D58;">Cloud Sync Active</span>' : '<span style="color:#D97706;">Local Mode</span>';
-      document.getElementById("statTmdbState").textContent = CFG.TMDB_API_KEY ? "Active ✓" : "Not Set";
-      document.getElementById("statCloudState").textContent = fbReady ? "Firebase ✓" : "Local Only";
-      if (sessionStorage.getItem("nx_admin_unlocked") === "1") enterDash();
+        document.getElementById("authGate").style.display = "none";
+        document.getElementById("dash").style.display = "block";
+        document.getElementById("signOutBtn").style.display = "inline-flex";
+        await loadAll();
+      });
     });
 
-    window.unlockWithPin = e => {
-      e.preventDefault();
-      if (document.getElementById("adminPinInput").value.trim() === String(CFG.ADMIN_PIN || "2026")) {
-        sessionStorage.setItem("nx_admin_unlocked", "1"); enterDash(); toast("Dashboard Unlocked!", "success");
-      } else toast("Galat PIN!");
-    };
-    window.unlockWithGoogle = async () => {
-      if (!fbReady || !auth) { toast("Firebase setup nahi hai — PIN (2026) use karein."); return; }
-      try {
-        const r = await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-        const em = (r.user.email || "").toLowerCase();
-        if ((CFG.ADMIN_EMAILS||[]).map(x => x.toLowerCase()).includes(em)) { sessionStorage.setItem("nx_admin_unlocked", "1"); enterDash(); toast("Verified!", "success"); }
-        else { await auth.signOut(); toast("Ye email ADMIN_EMAILS mein nahi hai."); }
-      } catch (e) { toast(e.message); }
-    };
-
-    async function enterDash() {
-      document.getElementById("adminLoginGate").style.display = "none";
-      document.getElementById("adminDashboard").style.display = "block";
-      await loadData();
-      const s = Object.assign({}, CFG, JSON.parse(localStorage.getItem(LS.SET) || "{}"));
-      document.getElementById("sAppName").value = s.APP_NAME || "Nexitecinema";
-      document.getElementById("sLogoUrl").value = s.LOGO_URL || "";
-      document.getElementById("sAnnouncement").value = s.ANNOUNCEMENT_TEXT || "";
-      document.getElementById("sTelegram").value = s.TELEGRAM_URL || "";
-      document.getElementById("sInstagram").value = s.INSTAGRAM_URL || "";
+    function showGate() {
+      document.getElementById("authGate").style.display = "block";
+      document.getElementById("dash").style.display = "none";
+      document.getElementById("signOutBtn").style.display = "none";
+    }
+    function showGateErr(msg) {
+      const e = document.getElementById("gateErr");
+      e.textContent = msg; e.className = "alert err";
     }
 
-    function getLocal() { const s = JSON.parse(localStorage.getItem(LS.MOVIES)||"[]"); return s.length ? s : [...(window.NEXITE_STARTER_MOVIES||[])]; }
-    async function loadData() {
-      if (fbReady && db) {
-        try { movies = (await db.collection("movies").orderBy("createdAt","desc").get()).docs.map(d => ({id:d.id,...d.data()})); } catch { movies = getLocal(); }
-        try { reqs = (await db.collection("requests").orderBy("createdAt","desc").get()).docs.map(d => ({id:d.id,...d.data()})); } catch { reqs = JSON.parse(localStorage.getItem(LS.REQ)||"[]"); }
-      } else { movies = getLocal(); reqs = JSON.parse(localStorage.getItem(LS.REQ)||"[]"); }
-      document.getElementById("statMoviesCount").textContent = movies.length;
-      document.getElementById("statReqCount").textContent = reqs.length;
-      renderMovies(); renderReqs();
-    }
+    window.loginGoogleAdmin = async () => {
+      if (!auth) return;
+      document.getElementById("gateErr").className = "alert";
+      const provider = new firebase.auth.GoogleAuthProvider();
+      try { await auth.signInWithPopup(provider); }
+      catch (e) {
+        if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(e.code)) await auth.signInWithRedirect(provider);
+        else showGateErr(e.message || "Google sign-in failed.");
+      }
+    };
+    window.signOutAdmin = async () => { if (auth) await auth.signOut(); };
 
-    window.switchAdminTab = (tab, btn) => {
-      ["add","manage","requests","branding"].forEach(t => document.getElementById("atab-"+t).style.display = t===tab?"block":"none");
-      document.querySelectorAll(".admin-tabs .chip").forEach(c => c.classList.remove("active"));
+    window.toggleDownloadFields = () => {
+      document.getElementById("dlFieldsWrap").style.display = document.getElementById("mRights").value === "none" ? "none" : "block";
+    };
+
+    window.openTab = (t, btn) => {
+      ["add", "movies", "requests", "messages", "settings"].forEach(k => document.getElementById("tab-" + k).style.display = k === t ? "block" : "none");
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
     };
 
-    window.searchTmdbForAdmin = async () => {
-      const q = document.getElementById("tmdbQuickSearch").value.trim(), out = document.getElementById("tmdbQuickResults");
-      if (!q) return;
-      if (!CFG.TMDB_API_KEY) { out.innerHTML = '<p style="font-size:12px;color:#D71920;margin-top:8px;">Pehle config.js mein TMDB_API_KEY dalein.</p>'; return; }
-      out.innerHTML = '<p style="font-size:12px;margin-top:8px;">Searching...</p>';
+    async function loadAll() {
       try {
-        const items = ((await (await fetch(`${TMDB}/search/movie?api_key=${CFG.TMDB_API_KEY}&query=${encodeURIComponent(q)}`)).json()).results||[]).slice(0,5);
-        out.innerHTML = items.length ? "" : '<p style="font-size:12px;margin-top:8px;">No results.</p>';
-        items.forEach(m => {
-          const d = document.createElement("div"); d.className = "tmdb-item";
-          const poster = m.poster_path ? "https://image.tmdb.org/t/p/w500" + m.poster_path : FALLBACK;
-          const bg = m.backdrop_path ? "https://image.tmdb.org/t/p/w1280" + m.backdrop_path : poster;
-          d.innerHTML = `<img src="${poster}" alt="" /><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:700;">${esc(m.title)}</div><div style="font-size:12px;color:#64748B;">${(m.release_date||"").slice(0,4)} • ★ ${Number(m.vote_average||7).toFixed(1)}</div></div><button type="button" class="btn-primary" style="padding:6px 12px;font-size:12px;">Auto-Fill</button>`;
-          d.querySelector("button").onclick = () => {
-            document.getElementById("mTitle").value = m.title||""; document.getElementById("mTmdbId").value = m.id||"";
-            document.getElementById("mYear").value = (m.release_date||"2026").slice(0,4); document.getElementById("mRating").value = Number(m.vote_average||7.5).toFixed(1);
-            document.getElementById("mLanguage").value = m.original_language==="hi"?"Hindi":(m.original_language||"EN").toUpperCase();
-            document.getElementById("mPoster").value = poster; document.getElementById("mBackdrop").value = bg; document.getElementById("mOverview").value = m.overview||"";
-            out.innerHTML = ""; toast("Auto-filled!", "success");
-          };
-          out.appendChild(d);
-        });
-      } catch { out.innerHTML = '<p style="font-size:12px;color:#D71920;margin-top:8px;">Search failed.</p>'; }
+        const [mSnap, rSnap, cSnap, sDoc] = await Promise.all([
+          db.collection("movies").orderBy("createdAt", "desc").get(),
+          db.collection("requests").orderBy("createdAt", "desc").get(),
+          db.collection("contact_messages").orderBy("createdAt", "desc").get(),
+          db.collection("settings").doc("branding").get()
+        ]);
+        movies = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        reqs = rSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        msgs = cSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        document.getElementById("cMovies").textContent = movies.length;
+        document.getElementById("cReqs").textContent = reqs.length;
+        document.getElementById("cMsgs").textContent = msgs.length;
+        renderMovies(); renderReqs(); renderMsgs();
+        const s = sDoc.exists ? sDoc.data() : CFG;
+        document.getElementById("sName").value = s.APP_NAME || "Nexitecinema";
+        document.getElementById("sTg").value = s.TELEGRAM_URL || "";
+        document.getElementById("sIg").value = s.INSTAGRAM_URL || "";
+      } catch (err) {
+        toast("Firestore permission denied. Verify your Admin UID in Firestore Rules.");
+      }
+    }
+
+    window.saveMovie = async e => {
+      e.preventDefault();
+      const editId = document.getElementById("editId").value;
+      const rights = document.getElementById("mRights").value;
+      const downloads = {};
+      if (rights !== "none") {
+        const u4 = document.getElementById("mDl480").value.trim(), u7 = document.getElementById("mDl720").value.trim(), u10 = document.getElementById("mDl1080").value.trim();
+        if (u4) downloads["480p"] = { url: u4, size: document.getElementById("mSize480").value.trim() || "450 MB" };
+        if (u7) downloads["720p"] = { url: u7, size: document.getElementById("mSize720").value.trim() || "1.1 GB" };
+        if (u10) downloads["1080p"] = { url: u10, size: document.getElementById("mSize1080").value.trim() || "2.2 GB" };
+      }
+      const cat = document.getElementById("mCat").value;
+      const obj = {
+        title: document.getElementById("mTitle").value.trim(),
+        tmdbId: document.getElementById("mTmdb").value.trim(),
+        year: document.getElementById("mYear").value.trim() || "2026",
+        rating: document.getElementById("mRating").value.trim() || "8.0",
+        language: document.getElementById("mLang").value.trim() || "Hindi",
+        category: cat, genres: [cat],
+        poster: document.getElementById("mPoster").value.trim(),
+        backdrop: document.getElementById("mBackdrop").value.trim() || document.getElementById("mPoster").value.trim(),
+        overview: document.getElementById("mOverview").value.trim(),
+        streamUrl: document.getElementById("mStream").value.trim(),
+        trailerKey: document.getElementById("mTrailer").value.trim(),
+        rightsType: rights, downloads,
+        featured: document.getElementById("mFeatured").checked,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      try {
+        editId ? await db.collection("movies").doc(editId).set(obj, { merge: true }) : await db.collection("movies").add(obj);
+        resetForm(); await loadAll();
+        toast(editId ? "Movie updated!" : "Movie published!", "ok");
+      } catch (err) { toast("Write denied: " + err.message); }
     };
 
-    window.saveAdminMovie = async e => {
-      e.preventDefault();
-      const editId = document.getElementById("editMovieId").value, downloads = {};
-      const u4 = document.getElementById("mDl480").value.trim(), u7 = document.getElementById("mDl720").value.trim(), u10 = document.getElementById("mDl1080").value.trim();
-      if (u4) downloads["480p"] = { url:u4, size:document.getElementById("mSize480").value.trim()||"450 MB" };
-      if (u7) downloads["720p"] = { url:u7, size:document.getElementById("mSize720").value.trim()||"1.1 GB" };
-      if (u10) downloads["1080p"] = { url:u10, size:document.getElementById("mSize1080").value.trim()||"2.3 GB" };
-      const cat = document.getElementById("mCategory").value;
-      const obj = {
-        title:document.getElementById("mTitle").value.trim(), tmdbId:document.getElementById("mTmdbId").value.trim(),
-        year:document.getElementById("mYear").value.trim()||"2026", rating:document.getElementById("mRating").value.trim()||"8.0",
-        language:document.getElementById("mLanguage").value.trim()||"Hindi", category:cat, genres:[cat],
-        poster:document.getElementById("mPoster").value.trim(), backdrop:document.getElementById("mBackdrop").value.trim()||document.getElementById("mPoster").value.trim(),
-        overview:document.getElementById("mOverview").value.trim(), streamUrl:document.getElementById("mStreamUrl").value.trim(),
-        trailerKey:document.getElementById("mTrailerKey").value.trim(), downloads, featured:document.getElementById("mFeatured").checked, createdAt:Date.now()
-      };
-      if (fbReady && db) {
-        try { editId ? await db.collection("movies").doc(editId).set(obj,{merge:true}) : await db.collection("movies").add(obj); }
-        catch (err) { toast(err.message); return; }
-      } else {
-        const list = getLocal();
-        if (editId) { const i = list.findIndex(x => x.id === editId); if (i>=0) list[i] = {...obj, id:editId}; }
-        else list.unshift({...obj, id:"nx-"+Date.now()});
-        localStorage.setItem(LS.MOVIES, JSON.stringify(list));
-      }
-      resetMovieForm(); await loadData(); toast(editId ? "Updated!" : "Published!", "success");
+    window.resetForm = () => {
+      document.getElementById("movieForm").reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("saveBtn").textContent = "Publish to Firestore";
+      toggleDownloadFields();
     };
-    window.resetMovieForm = () => { document.getElementById("movieForm").reset(); document.getElementById("editMovieId").value = ""; document.getElementById("saveMovieBtn").textContent = "Publish Movie Live"; };
 
     function renderMovies() {
-      const w = document.getElementById("adminMoviesList");
-      if (!movies.length) { w.innerHTML = "<p>No movies yet.</p>"; return; }
-      w.innerHTML = movies.map(m => `<div class="history-item"><img class="history-thumb" src="${esc(m.poster||FALLBACK)}" alt="" /><div class="history-info"><h4>${esc(m.title)} (${esc(m.year)})</h4><p>${esc(m.language)} • ${Object.keys(m.downloads||{}).length} Download Links</p></div><button class="btn-outline" onclick="editMovie('${esc(m.id)}')">Edit</button><button class="btn-outline" style="color:#D71920;" onclick="delMovie('${esc(m.id)}')">Del</button></div>`).join("");
+      const w = document.getElementById("moviesList"); w.innerHTML = "";
+      if (!movies.length) { w.innerHTML = "<p>No movies published yet.</p>"; return; }
+      movies.forEach(m => {
+        const r = document.createElement("div"); r.className = "row";
+        r.innerHTML = `<img class="thumb" src="${esc(m.poster)}" alt="" /><div style="flex:1;min-width:0;"><h4>${esc(m.title)} (${esc(m.year)})</h4><p style="font-size:12px;color:var(--ink2);">Rights: ${esc(m.rightsType || "none")}</p></div>`;
+        const eBtn = document.createElement("button"); eBtn.className = "btn btn-ghost"; eBtn.textContent = "Edit"; eBtn.onclick = () => fillEdit(m);
+        const dBtn = document.createElement("button"); dBtn.className = "btn btn-ghost"; dBtn.style.color = "var(--brand)"; dBtn.textContent = "Delete"; dBtn.onclick = async () => { if (confirm("Delete movie?")) { await db.collection("movies").doc(m.id).delete(); await loadAll(); toast("Deleted."); } };
+        r.append(eBtn, dBtn); w.appendChild(r);
+      });
     }
-    window.editMovie = id => {
-      const m = movies.find(x => x.id === id); if (!m) return;
-      document.getElementById("editMovieId").value = m.id; document.getElementById("mTitle").value = m.title||""; document.getElementById("mTmdbId").value = m.tmdbId||"";
-      document.getElementById("mYear").value = m.year||"2026"; document.getElementById("mRating").value = m.rating||"8.0"; document.getElementById("mLanguage").value = m.language||"Hindi";
-      document.getElementById("mCategory").value = m.category||"Hindi"; document.getElementById("mPoster").value = m.poster||""; document.getElementById("mBackdrop").value = m.backdrop||"";
-      document.getElementById("mOverview").value = m.overview||""; document.getElementById("mStreamUrl").value = m.streamUrl||""; document.getElementById("mTrailerKey").value = m.trailerKey||"";
-      document.getElementById("mDl480").value = m.downloads?.["480p"]?.url||""; document.getElementById("mDl720").value = m.downloads?.["720p"]?.url||""; document.getElementById("mDl1080").value = m.downloads?.["1080p"]?.url||"";
-      document.getElementById("mFeatured").checked = Boolean(m.featured); document.getElementById("saveMovieBtn").textContent = "Update Movie";
-      switchAdminTab("add", document.querySelector('.chip[data-atab="add"]')); window.scrollTo({top:0,behavior:"smooth"});
-    };
-    window.delMovie = async id => {
-      if (!confirm("Delete movie?")) return;
-      if (fbReady && db) await db.collection("movies").doc(id).delete();
-      else localStorage.setItem(LS.MOVIES, JSON.stringify(getLocal().filter(x => x.id !== id)));
-      await loadData(); toast("Deleted");
-    };
+
+    function fillEdit(m) {
+      document.getElementById("editId").value = m.id;
+      document.getElementById("mTitle").value = m.title || "";
+      document.getElementById("mTmdb").value = m.tmdbId || "";
+      document.getElementById("mYear").value = m.year || "2026";
+      document.getElementById("mRating").value = m.rating || "8.0";
+      document.getElementById("mLang").value = m.language || "Hindi";
+      document.getElementById("mCat").value = m.category || "Hindi";
+      document.getElementById("mPoster").value = m.poster || "";
+      document.getElementById("mBackdrop").value = m.backdrop || "";
+      document.getElementById("mOverview").value = m.overview || "";
+      document.getElementById("mStream").value = m.streamUrl || "";
+      document.getElementById("mTrailer").value = m.trailerKey || "";
+      document.getElementById("mRights").value = m.rightsType || "none";
+      toggleDownloadFields();
+      document.getElementById("mDl480").value = m.downloads?.["480p"]?.url || "";
+      document.getElementById("mDl720").value = m.downloads?.["720p"]?.url || "";
+      document.getElementById("mDl1080").value = m.downloads?.["1080p"]?.url || "";
+      document.getElementById("mFeatured").checked = Boolean(m.featured);
+      document.getElementById("saveBtn").textContent = "Update Movie";
+      openTab("add", document.querySelector('.tab[data-t="add"]'));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     function renderReqs() {
-      const w = document.getElementById("adminRequestsList");
-      if (!reqs.length) { w.innerHTML = "<p>Abhi koi user request nahi hai.</p>"; return; }
-      w.innerHTML = reqs.map(r => `<div class="history-item"><div class="history-info"><h4>${esc(r.title)} (${esc(r.year)})</h4><p>${esc(r.language)} • By: ${esc(r.user||"Guest")}</p></div><button class="btn-outline" onclick="delReq('${esc(r.id)}')">Done</button></div>`).join("");
+      const w = document.getElementById("reqsList"); w.innerHTML = "";
+      if (!reqs.length) { w.innerHTML = "<p>No movie requests yet.</p>"; return; }
+      reqs.forEach(q => {
+        const r = document.createElement("div"); r.className = "row";
+        r.innerHTML = `<div style="flex:1;"><h4>${esc(q.title)} (${esc(q.year)})</h4><p style="font-size:12px;color:var(--ink2);">${esc(q.language)} • ${esc(q.email || "")}</p></div>`;
+        const b = document.createElement("button"); b.className = "btn btn-ghost"; b.textContent = "Done"; b.onclick = async () => { await db.collection("requests").doc(q.id).delete(); await loadAll(); toast("Resolved.", "ok"); };
+        r.appendChild(b); w.appendChild(r);
+      });
     }
-    window.delReq = async id => {
-      if (fbReady && db) { try { await db.collection("requests").doc(id).delete(); } catch {} }
-      localStorage.setItem(LS.REQ, JSON.stringify(JSON.parse(localStorage.getItem(LS.REQ)||"[]").filter(x => x.id !== id)));
-      await loadData(); toast("Marked done", "success");
-    };
-    window.saveBrandingSettings = async e => {
+
+    function renderMsgs() {
+      const w = document.getElementById("msgsList"); w.innerHTML = "";
+      if (!msgs.length) { w.innerHTML = "<p>No contact messages yet.</p>"; return; }
+      msgs.forEach(m => {
+        const r = document.createElement("div"); r.className = "row";
+        r.innerHTML = `<div style="flex:1;"><h4>${esc(m.subject)} — ${esc(m.name)}</h4><p style="font-size:12px;color:var(--ink2);">${esc(m.email)}</p><p style="font-size:13px;margin-top:4px;">${esc(m.message)}</p></div>`;
+        const b = document.createElement("button"); b.className = "btn btn-ghost"; b.textContent = "Delete"; b.onclick = async () => { await db.collection("contact_messages").doc(m.id).delete(); await loadAll(); toast("Message removed."); };
+        r.appendChild(b); w.appendChild(r);
+      });
+    }
+
+    window.saveSettings = async e => {
       e.preventDefault();
-      const p = { APP_NAME:document.getElementById("sAppName").value.trim()||"Nexitecinema", LOGO_URL:document.getElementById("sLogoUrl").value.trim(), ANNOUNCEMENT_TEXT:document.getElementById("sAnnouncement").value.trim(), TELEGRAM_URL:document.getElementById("sTelegram").value.trim(), INSTAGRAM_URL:document.getElementById("sInstagram").value.trim() };
-      localStorage.setItem(LS.SET, JSON.stringify(p));
-      if (fbReady && db) { try { await db.collection("settings").doc("branding").set(p,{merge:true}); } catch {} }
-      toast("Branding updated!", "success");
+      try {
+        await db.collection("settings").doc("branding").set({
+          APP_NAME: document.getElementById("sName").value.trim() || "Nexitecinema",
+          TELEGRAM_URL: document.getElementById("sTg").value.trim(),
+          INSTAGRAM_URL: document.getElementById("sIg").value.trim()
+        }, { merge: true });
+        toast("Settings saved!", "ok");
+      } catch (err) { toast("Save failed: " + err.message); }
     };
-    function toast(msg, type="") { const c = document.getElementById("toastContainer"), d = document.createElement("div"); d.className = "toast " + type; d.textContent = msg; c.appendChild(d); setTimeout(() => d.remove(), 3000); }
-    function esc(s) { return String(s||"").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[m]); }
+
+    function toast(msg, type = "") {
+      const w = document.getElementById("toastWrap"), d = document.createElement("div");
+      d.className = "toast " + type; d.textContent = msg; w.appendChild(d);
+      setTimeout(() => d.remove(), 3200);
+    }
+    function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[m]); }
   })();
   </script>
 </body>
