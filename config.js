@@ -15,7 +15,7 @@ window.NEXITE_CONFIG = {
   TMDB_LANGUAGE: "en-US",
   
   // YouTube Data API v3 Key (Free Official Full Hindi & South Movies ke liye)
-  YOUTUBE_API_KEY: "PASTE_YOUR_YOUTUBE_API_KEY_HERE",
+  YOUTUBE_API_KEY: "AIzaSyA3kdD6LXXRCayaqEN6a33h-277Ii78YBU",
   YOUTUBE_CHANNELS: [
     { name: "Goldmines", id: "UCyoXW-Dse7fURq30EWl_CUA", tag: "South" },
     { name: "Shemaroo Movies", id: "UCBOmfqgTZi7yDp4-3Lr_3lA", tag: "Hindi" },
