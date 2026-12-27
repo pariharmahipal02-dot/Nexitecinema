@@ -1,4 +1,4 @@
-const CACHE_NAME = "nexitecinema-v5";
+const CACHE_NAME = "nexitecinema-v6";
 const PRECACHE = [
   "/",
   "/index.html",
@@ -8,8 +8,6 @@ const PRECACHE = [
   "/contact.html",
   "/config.js",
   "/manifest.json",
-  "/logo.svg",
-  "/favicon.svg",
   "/icon-192.png",
   "/icon-512.png"
 ];
@@ -30,26 +28,21 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
-  const req = e.request;
-
-  // Navigation requests: network first, fallback to offline.html
-  if (req.mode === "navigate") {
+  if (e.request.mode === "navigate") {
     e.respondWith(
-      fetch(req).catch(() => caches.match(req).then(r => r || caches.match("/offline.html")))
+      fetch(e.request).catch(() => caches.match(e.request).then(r => r || caches.match("/offline.html")))
     );
     return;
   }
-
-  // Static assets: network first, fallback to cache
   e.respondWith(
-    fetch(req)
+    fetch(e.request)
       .then(res => {
         if (res && res.status === 200 && res.type === "basic") {
           const clone = res.clone();
-          caches.open(CACHE_NAME).then(c => c.put(req, clone));
+          caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
         }
         return res;
       })
-      .catch(() => caches.match(req))
+      .catch(() => caches.match(e.request))
   );
 });
