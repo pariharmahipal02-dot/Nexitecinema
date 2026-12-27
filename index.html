@@ -212,12 +212,6 @@
     @media(min-width:900px){ .grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px; } }
     @media(min-width:1180px){ .grid { grid-template-columns:repeat(6,minmax(0,1fr)); } }
 
-    /* Widescreen Grid specifically for YouTube Full Movies (16:9 posters look crisp) */
-    .grid-wide { display:grid; grid-template-columns:repeat(1,minmax(0,1fr)); gap:14px; }
-    @media(min-width:520px){ .grid-wide { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-    @media(min-width:860px){ .grid-wide { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-    @media(min-width:1180px){ .grid-wide { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-
     .card {
       background:#FFF; border:1px solid var(--border); border-radius:var(--r-md); overflow:hidden;
       display:flex; flex-direction:column; cursor:pointer; box-shadow:var(--sh-xs);
@@ -228,11 +222,21 @@
     .card:hover { transform:translateY(-5px); box-shadow:var(--sh-md); border-color:var(--border-strong); }
     .card:active { transform:scale(.98); }
 
+    /* Uniform 2:3 Poster Frame for ALL cards (Movies + YouTube Full Movies in 2-2 grid) */
     .poster-wrap { position:relative; aspect-ratio:2/3; background:var(--muted); overflow:hidden; }
-    .poster-wrap.wide { aspect-ratio:16/9; }
+    .poster-wrap.yt-poster { background:#0F172A; display:flex; align-items:center; justify-content:center; }
+    .poster-wrap.yt-poster .yt-blur-bg {
+      position:absolute; inset:-14px; width:calc(100% + 28px); height:calc(100% + 28px);
+      object-fit:cover; filter:blur(14px) brightness(.45); transform:scale(1.1); pointer-events:none;
+    }
+    .poster-wrap.yt-poster .poster-img {
+      position:relative; z-index:1; width:100%; height:auto; max-height:100%;
+      object-fit:contain; box-shadow:0 8px 24px rgba(0,0,0,.45);
+    }
     .poster-img { width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .35s ease, transform .42s var(--ease); }
     .poster-img.loaded { opacity:1; }
     .card:hover .poster-img { transform:scale(1.06); }
+    .poster-wrap .card-top, .poster-wrap .yt-badge, .poster-wrap .rights-badge { z-index:2; }
     .card-top { position:absolute; top:8px; left:8px; right:8px; display:flex; justify-content:space-between; align-items:center; }
     .rating-badge { background:rgba(15,23,42,.86); color:#FACC15; font-size:11px; font-weight:700; padding:3px 7px; border-radius:7px; }
     .dur-badge { background:rgba(15,23,42,.86); color:#FFF; font-size:11px; font-weight:700; padding:3px 7px; border-radius:7px; }
@@ -318,6 +322,28 @@
 
     .player-stage { width:100%; aspect-ratio:16/9; background:#090D16; border-radius:12px; overflow:hidden; position:relative; margin-bottom:10px; }
     .player-stage video,.player-stage iframe { width:100%; height:100%; border:none; display:block; }
+    .player-stage:fullscreen, .player-stage:-webkit-full-screen {
+      width:100vw !important; height:100vh !important; aspect-ratio:auto !important;
+      border-radius:0 !important; margin:0 !important; background:#000 !important;
+    }
+    body.landscape-active .modal { animation:none !important; transform:none !important; overflow:visible !important; max-height:none !important; }
+    .player-stage.landscape-force {
+      position:fixed !important; top:50% !important; left:50% !important;
+      width:100vh !important; width:100dvh !important; height:100vw !important; height:100dvw !important;
+      aspect-ratio:auto !important; margin:0 !important; border-radius:0 !important;
+      transform:translate(-50%,-50%) rotate(90deg) !important;
+      z-index:9999 !important; background:#000 !important;
+    }
+    .fs-exit-btn {
+      display:none; position:absolute; top:12px; right:12px; z-index:10;
+      background:rgba(15,23,42,.82); color:#FFF; border:1px solid rgba(255,255,255,.28);
+      border-radius:999px; padding:7px 14px; font-size:12.5px; font-weight:700; cursor:pointer;
+    }
+    .player-stage.landscape-force .fs-exit-btn,
+    .player-stage:fullscreen .fs-exit-btn,
+    .player-stage:-webkit-full-screen .fs-exit-btn { display:inline-flex; align-items:center; gap:5px; }
+    .yt-bar { display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:14px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:8px 12px; }
+    .yt-bar.show { display:flex; }
     .player-cover { width:100%; height:100%; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#FFF; text-align:center; padding:20px; }
     .player-cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.44; }
     .big-play { position:relative; z-index:2; width:64px; height:64px; border-radius:50%; border:none; background:var(--brand-grad); color:#FFF; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; margin-bottom:10px; box-shadow:0 12px 28px rgba(225,29,46,.45); transition:transform .2s var(--spring); }
@@ -532,64 +558,16 @@
         <div class="grid" id="searchGrid"></div>
       </section>
 
-      <!-- 1. Official Free Full Movies — Hindi & South (YouTube Data API v3) -->
-      <section class="section" id="ytFullSection" style="display:none;">
+      <!-- Unified 2-2 Mixed Feed (All = Mixed, Category = Filtered) -->
+      <section class="section" id="mixedFeedSection">
         <div class="sec-head">
           <div class="sec-left">
             <span class="sec-bar"></span>
-            <h2 class="sec-title">Free Full Movies (Hindi &amp; South)</h2>
-            <span class="tag">Official YouTube HD</span>
+            <h2 class="sec-title" id="mixedFeedTitle">All Movies — Mixed Feed</h2>
+            <span class="tag" id="mixedFeedTag">Live HD</span>
           </div>
         </div>
-        <div class="grid-wide" id="ytFullGrid"></div>
-      </section>
-
-      <!-- 2. Daily Free Downloadable Movies (Internet Archive) -->
-      <section class="section" id="dailyFreeSection">
-        <div class="sec-head">
-          <div class="sec-left"><span class="sec-bar"></span><h2 class="sec-title">Daily Free Movies (Watch &amp; Download)</h2><span class="tag green">MP4 Download</span></div>
-        </div>
-        <div class="grid" id="dailyFreeGrid"></div>
-      </section>
-
-      <!-- 3. Nexite Exclusive Library (Firestore) -->
-      <section class="section" id="librarySection" style="display:none;">
-        <div class="sec-head">
-          <div class="sec-left"><span class="sec-bar"></span><h2 class="sec-title">Nexite Exclusive Library</h2><span class="tag green">Verified Rights</span></div>
-        </div>
-        <div class="grid" id="libraryGrid"></div>
-      </section>
-
-      <!-- 4. Trending Today (TMDB) -->
-      <section class="section" id="trendingSection" style="display:none;">
-        <div class="sec-head">
-          <div class="sec-left"><span class="sec-bar"></span><h2 class="sec-title">Trending Today</h2><span class="tag">Daily Feed</span></div>
-        </div>
-        <div class="grid" id="trendingGrid"></div>
-      </section>
-
-      <!-- 5. Latest Hindi / Bollywood (TMDB) -->
-      <section class="section" id="hindiSection" style="display:none;">
-        <div class="sec-head">
-          <div class="sec-left"><span class="sec-bar"></span><h2 class="sec-title">Latest Hindi &amp; Bollywood</h2><span class="tag">India Top</span></div>
-        </div>
-        <div class="grid" id="hindiGrid"></div>
-      </section>
-
-      <!-- 6. South Indian Cinema (TMDB) -->
-      <section class="section" id="southSection" style="display:none;">
-        <div class="sec-head">
-          <div class="sec-left"><span class="sec-bar"></span><h2 class="sec-title">South Indian Cinema</h2><span class="tag">Telugu • Tamil • Kannada</span></div>
-        </div>
-        <div class="grid" id="southGrid"></div>
-      </section>
-
-      <!-- 7. Hollywood & Now Playing (TMDB) -->
-      <section class="section" id="nowPlayingSection" style="display:none;">
-        <div class="sec-head">
-          <div class="sec-left"><span class="sec-bar"></span><h2 class="sec-title">Now in Theatres &amp; Hollywood</h2></div>
-        </div>
-        <div class="grid" id="nowPlayingGrid"></div>
+        <div class="grid" id="mixedFeedGrid"></div>
       </section>
     </div>
 
@@ -732,7 +710,13 @@
       <div class="modal-bd">
         <div class="player-stage" id="playerStage"></div>
 
-        <!-- Pro Video Controls (Speed & PiP for MP4/HLS streams) -->
+        <!-- YouTube / Embed Horizontal Fullscreen Bar -->
+        <div class="yt-bar" id="ytBar">
+          <span style="font-size:12px;font-weight:700;color:var(--ink2);">Landscape Mode</span>
+          <button type="button" class="speed-btn active" onclick="toggleLandscapeFullscreen()">⛶ Full Screen (Horizontal)</button>
+        </div>
+
+        <!-- Pro Video Controls (Speed, PiP & Horizontal Fullscreen for MP4/HLS streams) -->
         <div class="player-bar" id="playerBar">
           <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
             <span style="font-size:12px;font-weight:700;color:var(--ink2);margin-right:4px;">Speed:</span>
@@ -742,7 +726,10 @@
             <button type="button" class="speed-btn" onclick="setSpeed(1.5,this)">1.5x</button>
             <button type="button" class="speed-btn" onclick="setSpeed(2,this)">2x</button>
           </div>
-          <button type="button" class="speed-btn" onclick="togglePiP()">Picture-in-Picture</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="speed-btn active" onclick="toggleLandscapeFullscreen()">⛶ Horizontal</button>
+            <button type="button" class="speed-btn" onclick="togglePiP()">PiP</button>
+          </div>
         </div>
 
         <div class="meta-row" id="modalMeta"></div>
@@ -1156,7 +1143,6 @@
         });
       } catch {
         archiveMovies = [];
-        document.getElementById("dailyFreeGrid").innerHTML = `<div class="state-box error" style="grid-column:1/-1;"><h3>Daily Feed Unavailable</h3><p>Could not load today's free public domain movies. Check your connection and tap Sync.</p></div>`;
       }
     }
 
@@ -1262,7 +1248,7 @@
 
     /* Rendering */
     function renderSkeletons() {
-      document.getElementById("dailyFreeGrid").innerHTML = Array(6).fill(`
+      document.getElementById("mixedFeedGrid").innerHTML = Array(8).fill(`
         <div class="skel-card"><div class="skel" style="aspect-ratio:2/3;"></div><div style="padding:10px;"><div class="skel" style="height:13px;border-radius:4px;margin-bottom:8px;"></div><div class="skel" style="height:10px;width:55%;border-radius:4px;"></div></div></div>
       `).join("");
     }
@@ -1311,6 +1297,49 @@
       document.querySelectorAll(".hero-dot").forEach((d, idx) => d.classList.toggle("active", idx === i));
     }
 
+    const CAT_LABELS = {
+      all: ["All Movies — Mixed Feed", "Mixed Live Feed"],
+      full_yt: ["Free Full Movies (YouTube)", "Official HD"],
+      downloadable: ["Free MP4 Downloads", "Direct MP4"],
+      Hindi: ["Hindi & Bollywood Movies", "Hindi"],
+      South: ["South Indian Cinema", "Telugu • Tamil • Dubbed"],
+      Action: ["Action Movies", "Action"],
+      Comedy: ["Comedy Movies", "Comedy"],
+      "Sci-Fi": ["Sci-Fi Movies", "Sci-Fi"],
+      Horror: ["Horror Movies", "Horror"],
+      Drama: ["Drama Movies", "Drama"]
+    };
+
+    function getMixedAllMovies() {
+      const buckets = [
+        firestoreMovies,
+        ytFullMovies,
+        tmdbHindi,
+        tmdbSouth,
+        tmdbTrend,
+        archiveMovies,
+        tmdbNow
+      ].filter(arr => Array.isArray(arr) && arr.length);
+
+      const seen = new Set();
+      const mixed = [];
+      const maxLen = buckets.reduce((m, b) => Math.max(m, b.length), 0);
+
+      for (let i = 0; i < maxLen; i++) {
+        for (const b of buckets) {
+          const item = b[i];
+          if (!item) continue;
+          const key = item.youtubeId
+            ? "yt:" + item.youtubeId
+            : (item.tmdbId ? "tmdb:" + item.tmdbId : item.id);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          mixed.push(item);
+        }
+      }
+      return mixed;
+    }
+
     function filterAndSort(list) {
       let out = list.filter(m => {
         if (activeCat === "all") return true;
@@ -1325,41 +1354,40 @@
     }
 
     function renderAll() {
-      renderGrid("ytFullGrid", filterAndSort(ytFullMovies), "ytFullSection", false, true);
-      renderGrid("dailyFreeGrid", filterAndSort(archiveMovies), "dailyFreeSection", activeCat !== "full_yt", false);
-      renderGrid("libraryGrid", filterAndSort(firestoreMovies), "librarySection", false, false);
-      renderGrid("trendingGrid", filterAndSort(tmdbTrend), "trendingSection", false, false);
-      renderGrid("hindiGrid", filterAndSort(tmdbHindi), "hindiSection", false, false);
-      renderGrid("southGrid", filterAndSort(tmdbSouth), "southSection", false, false);
-      renderGrid("nowPlayingGrid", filterAndSort(tmdbNow), "nowPlayingSection", false, false);
-    }
+      const combined = getMixedAllMovies();
+      const list = filterAndSort(combined);
+      const [heading, badge] = CAT_LABELS[activeCat] || [activeCat + " Movies", "Filtered"];
 
-    function renderGrid(gridId, list, secId, alwaysShow, isWide) {
-      const g = document.getElementById(gridId), sec = document.getElementById(secId);
+      document.getElementById("mixedFeedTitle").textContent = heading;
+      document.getElementById("mixedFeedTag").textContent = `${badge} • ${list.length}`;
+
+      const g = document.getElementById("mixedFeedGrid");
       if (!list.length) {
-        if (!alwaysShow) { sec.style.display = "none"; return; }
-        g.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><h3>No Movies in This Filter</h3><p>Tap "All" to see today's daily updated movies.</p></div>`;
+        g.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><h3>No Movies in This Category</h3><p>Tap "All" to see today's full mixed cinema feed.</p></div>`;
         return;
       }
-      sec.style.display = "block"; g.innerHTML = "";
-      list.forEach((m, idx) => g.appendChild(makeCard(m, idx, isWide)));
+      g.innerHTML = "";
+      list.forEach((m, idx) => g.appendChild(makeCard(m, idx)));
     }
 
-    function makeCard(m, idx = 0, isWide = false) {
+    function makeCard(m, idx = 0) {
       const el = document.createElement("article");
       el.className = "card";
-      el.style.animationDelay = Math.min(idx * 30, 260) + "ms";
+      el.style.animationDelay = Math.min(idx * 25, 220) + "ms";
       const canDl = isDownloadAllowed(m), saved = watchlist.some(w => w.id === m.id);
-      const topLeftBadge = m.isFullYt
+      const isYt = Boolean(m.isFullYt);
+      const topLeftBadge = isYt
         ? `<span class="dur-badge">${esc(m.duration || "Full HD")}</span>`
         : `<span class="rating-badge">${esc(m.rating === "PD" ? "FREE" : "★ " + (m.rating || "7.5"))}</span>`;
-      const bottomBadge = m.isFullYt
+      const bottomBadge = isYt
         ? `<span class="yt-badge">Full Movie • Free</span>`
         : (canDl ? `<span class="rights-badge">MP4 Download</span>` : "");
+      const posterUrl = esc(m.poster || FALLBACK);
 
       el.innerHTML = `
-        <div class="poster-wrap ${isWide || m.isFullYt ? "wide" : ""}">
-          <img class="poster-img" src="${esc(m.poster || FALLBACK)}" alt="${esc(m.title)}" loading="lazy" />
+        <div class="poster-wrap ${isYt ? "yt-poster" : ""}">
+          ${isYt ? `<img class="yt-blur-bg" src="${posterUrl}" alt="" aria-hidden="true" loading="lazy" />` : ""}
+          <img class="poster-img" src="${posterUrl}" alt="${esc(m.title)}" loading="lazy" />
           <div class="card-top">
             ${topLeftBadge}
             <button type="button" class="bm-btn ${saved ? "saved" : ""}" aria-label="Save to Watchlist">
@@ -1372,7 +1400,7 @@
           <h3 class="card-title">${esc(m.title)}</h3>
           <div class="card-meta"><span>${esc(m.channelName || m.year || "")}</span><span>${esc(m.language || m.category || "HD")}</span></div>
           <div class="card-btns">
-            <button type="button" class="mini play">${m.isFullYt ? "Watch Full" : (canDl || m.streamUrl ? "Watch" : "Trailer")}</button>
+            <button type="button" class="mini play">${isYt ? "Watch Full" : (canDl || m.streamUrl ? "Watch" : "Trailer")}</button>
             ${canDl ? `<button type="button" class="mini dl">Download</button>` : ""}
           </div>
         </div>
@@ -1565,19 +1593,20 @@
       const url = (m.streamUrl || "").trim();
       if (url) {
         if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
-          stage.innerHTML = `<video id="activeVid" controls autoplay playsinline poster="${esc(m.backdrop || m.poster)}" src="${esc(url)}"></video>`;
+          stage.innerHTML = `<button type="button" class="fs-exit-btn" onclick="exitLandscapeFullscreen()">✕ Exit</button><video id="activeVid" controls autoplay playsinline poster="${esc(m.backdrop || m.poster)}" src="${esc(url)}"></video>`;
           bar.classList.add("show");
           return;
         }
         if (/\.m3u8(\?.*)?$/i.test(url)) {
-          stage.innerHTML = `<video id="activeVid" controls autoplay playsinline></video>`;
+          stage.innerHTML = `<button type="button" class="fs-exit-btn" onclick="exitLandscapeFullscreen()">✕ Exit</button><video id="activeVid" controls autoplay playsinline></video>`;
           const v = document.getElementById("activeVid");
           if (window.Hls && Hls.isSupported()) { hls = new Hls(); hls.loadSource(url); hls.attachMedia(v); hls.on(Hls.Events.MANIFEST_PARSED, () => v.play().catch(() => {})); }
           else if (v.canPlayType("application/vnd.apple.mpegurl")) { v.src = url; v.play().catch(() => {}); }
           bar.classList.add("show");
           return;
         }
-        stage.innerHTML = `<iframe src="${esc(url)}" allowfullscreen allow="autoplay;fullscreen;encrypted-media"></iframe>`;
+        stage.innerHTML = `<button type="button" class="fs-exit-btn" onclick="exitLandscapeFullscreen()">✕ Exit</button><iframe src="${esc(url)}" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"></iframe>`;
+        document.getElementById("ytBar").classList.add("show");
         return;
       }
       let k = m.trailerKey;
@@ -1606,7 +1635,69 @@
       } catch { toast("Start playing the video first for PiP."); }
     };
 
-    function playYT(k) { stopPlayer(); document.getElementById("playerStage").innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(k)}?autoplay=1&rel=0" allowfullscreen allow="autoplay;encrypted-media"></iframe>`; }
+    window.toggleLandscapeFullscreen = async () => {
+      const stage = document.getElementById("playerStage");
+      if (!stage) return;
+      if (document.fullscreenElement || document.webkitFullscreenElement || stage.classList.contains("landscape-force")) {
+        await window.exitLandscapeFullscreen();
+        return;
+      }
+      let lockedLandscape = false;
+      try {
+        const reqFs = stage.requestFullscreen || stage.webkitRequestFullscreen || stage.mozRequestFullScreen || stage.msRequestFullscreen;
+        if (reqFs) {
+          await reqFs.call(stage);
+          if (screen.orientation && screen.orientation.lock) {
+            try {
+              await screen.orientation.lock("landscape");
+              lockedLandscape = true;
+            } catch {}
+          }
+          // If already wide/landscape or orientation lock succeeded, native fullscreen is perfect
+          if (lockedLandscape || window.innerWidth >= window.innerHeight) return;
+          // Still portrait after fullscreen? Exit native FS and apply 90deg CSS horizontal mode
+          try {
+            if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } catch {}
+        }
+      } catch {}
+      stage.classList.add("landscape-force");
+      document.body.classList.add("landscape-active");
+      document.body.style.overflow = "hidden";
+    };
+
+    window.exitLandscapeFullscreen = async () => {
+      const stage = document.getElementById("playerStage");
+      if (stage) stage.classList.remove("landscape-force");
+      document.body.classList.remove("landscape-active");
+      document.body.style.overflow = "";
+      try {
+        if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+      } catch {}
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } catch {}
+    };
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement) {
+        const stage = document.getElementById("playerStage");
+        if (stage) stage.classList.remove("landscape-force");
+        document.body.classList.remove("landscape-active");
+        document.body.style.overflow = "";
+        try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch {}
+      }
+    });
+
+    function playYT(k) {
+      stopPlayer();
+      const stage = document.getElementById("playerStage");
+      stage.innerHTML = `<button type="button" class="fs-exit-btn" onclick="exitLandscapeFullscreen()">✕ Exit</button><iframe src="https://www.youtube.com/embed/${encodeURIComponent(k)}?autoplay=1&rel=0&fs=1&playsinline=1&modestbranding=1" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"></iframe>`;
+      const yb = document.getElementById("ytBar");
+      if (yb) yb.classList.add("show");
+    }
 
     async function fetchTrailer(id) {
       try {
@@ -1623,8 +1714,10 @@
 
     function stopPlayer() {
       if (hls) { hls.destroy(); hls = null; }
+      window.exitLandscapeFullscreen();
       const s = document.getElementById("playerStage"); if (s) s.innerHTML = "";
       const b = document.getElementById("playerBar"); if (b) b.classList.remove("show");
+      const yb = document.getElementById("ytBar"); if (yb) yb.classList.remove("show");
     }
     window.closeMovieModal = () => { stopPlayer(); closeModal("movieModal"); };
 
@@ -1703,7 +1796,7 @@
         return;
       }
       if (!watchlist.length) { wg.innerHTML = ""; ws.innerHTML = `<div class="state-box"><h3>Watchlist is Empty</h3><p>Tap the bookmark icon on any movie to save it here.</p></div>`; }
-      else { ws.innerHTML = ""; wg.innerHTML = ""; watchlist.forEach((m, i) => wg.appendChild(makeCard(m, i, Boolean(m.isFullYt)))); }
+      else { ws.innerHTML = ""; wg.innerHTML = ""; watchlist.forEach((m, i) => wg.appendChild(makeCard(m, i))); }
 
       if (!downloads.length) { dl.innerHTML = ""; ds.innerHTML = `<div class="state-box"><h3>No Downloads Yet</h3><p>Downloads you start while signed in will appear here.</p></div>`; }
       else { ds.innerHTML = ""; dl.innerHTML = downloads.map(d => `<div class="list-item"><img class="thumb" src="${esc(d.poster || FALLBACK)}" alt="" /><div class="item-info"><h4>${esc(d.title)}</h4><p>${esc(d.quality || "MP4")}</p></div></div>`).join(""); }
@@ -1828,7 +1921,7 @@
       sec.style.display = "block";
       document.getElementById("searchHeading").textContent = `Results for "${q}" (${list.length})`;
       if (!list.length) g.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><h3>No Results Found</h3><p>Try another keyword or submit a movie request.</p></div>`;
-      else { g.innerHTML = ""; list.forEach((m, i) => g.appendChild(makeCard(m, i, false))); }
+      else { g.innerHTML = ""; list.forEach((m, i) => g.appendChild(makeCard(m, i))); }
     }
 
     window.clearSearch = () => {
