@@ -13,7 +13,15 @@ window.NEXITE_CONFIG = {
   TMDB_API_KEY: "00495216b43e792bb46b7287294feb51",
   TMDB_REGION: "IN",
   TMDB_LANGUAGE: "en-US",
-
+  
+  // YouTube Data API v3 Key (Free Official Full Hindi & South Movies ke liye)
+  YOUTUBE_API_KEY: "PASTE_YOUR_YOUTUBE_API_KEY_HERE",
+  YOUTUBE_CHANNELS: [
+    { name: "Goldmines", id: "UCyoXW-Dse7fURq30EWl_CUA", tag: "South" },
+    { name: "Shemaroo Movies", id: "UCBOmfqgTZi7yDp4-3Lr_3lA", tag: "Hindi" },
+    { name: "Rajshri", id: "UCEKWXRsfUHkan-D_ljU8Asw", tag: "Hindi" }
+  ],
+  
   // 2. Firebase Web App Config (Required: Login, Watchlist, Movies & Requests)
   FIREBASE: {
     apiKey: "AIzaSyCJdFHq5nBkPnD-TT2TPpP7q-dBdtgC_zM",
