@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="description" content="Nexitecinema - Daily updated movies, online streaming player, and fast HD movie downloads in a clean mobile-first light interface." />
+  <title>Nexitecinema — Watch Online &amp; Download HD Movies</title>
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- HLS.js for .m3u8 live/adaptive streams -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
+
+  <!-- Firebase Compat SDKs (Only initialize if keys exist in config.js) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+  <!-- Top Live Announcement Strip -->
+  <div class="announcement-bar" id="announcementBar">
+    <span class="announcement-dot"></span>
+    <span id="announcementText">Daily new trending movies auto-update hoti hain! Watchlist aur 1-tap HD download ab live hai.</span>
+  </div>
+
+  <!-- Sticky Top Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand-link" onclick="switchTab('home'); return false;">
+        <img id="siteLogoImg" src="assets/logo.svg" alt="Nexitecinema Logo" class="brand-logo-img" />
+      </a>
+
+      <!-- Desktop Search -->
+      <div class="header-search">
+        <div class="search-input-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="desktopSearchInput" class="search-input" placeholder="Search Hindi, Action, Trending movies..." autocomplete="off" />
+          <button type="button" id="desktopSearchClear" class="search-clear-btn" aria-label="Clear">&times;</button>
+        </div>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="header-actions">
+        <button type="button" class="icon-btn hide-mobile" onclick="openModal('requestModal')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          Request Movie
+        </button>
+
+        <button type="button" class="icon-btn hide-mobile" id="installPwaBtn" style="display:none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Install App
+        </button>
+
+        <button type="button" class="icon-btn" id="headerAuthBtn" onclick="openAuthOrProfile()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="headerAuthLabel">Login</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Search Bar -->
+    <div class="mobile-search-bar">
+      <div class="search-input-wrap">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="mobileSearchInput" class="search-input" placeholder="Search any movie to watch or download..." autocomplete="off" />
+        <button type="button" id="mobileSearchClear" class="search-clear-btn" aria-label="Clear">&times;</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="container">
+
+    <!-- HOME VIEW -->
+    <div id="view-home" class="view-panel active">
+
+      <!-- Daily Auto-Update Status Strip -->
+      <div class="status-strip">
+        <div class="sync-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0F9D58" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span id="dailySyncStatus">Auto-Sync Active • Updated Today</span>
+        </div>
+        <button type="button" class="sync-refresh-btn" onclick="forceDailyRefresh()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Refresh Feed
+        </button>
+      </div>
+
+      <!-- Hero Featured Slider -->
+      <section class="hero-section">
+        <div class="hero-card" id="heroCard">
+          <img id="heroBackdrop" class="hero-backdrop" src="" alt="Featured Movie" />
+          <div class="hero-overlay"></div>
+          <div class="hero-content">
+            <div class="hero-badges">
+              <span class="badge-red" id="heroTag">DAILY FEATURED</span>
+              <span class="badge-soft" id="heroMeta">HD • 2026</span>
+            </div>
+            <h1 class="hero-title" id="heroTitle">Loading Nexitecinema...</h1>
+            <p class="hero-desc" id="heroDesc">Fresh movies aur HD downloads load ho rahe hain.</p>
+            <div class="hero-cta-row">
+              <button type="button" class="btn-primary" id="heroWatchBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Watch Now
+              </button>
+              <button type="button" class="btn-hero-light" id="heroDownloadBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download HD
+              </button>
+            </div>
+          </div>
+          <div class="hero-dots" id="heroDots"></div>
+        </div>
+      </section>
+
+      <!-- Category Chips -->
+      <div class="category-bar" id="categoryBar">
+        <button class="chip active" data-cat="all">All Movies</button>
+        <button class="chip" data-cat="downloadable">Full HD Download Ready</button>
+        <button class="chip" data-cat="Hindi">Hindi / Bollywood</button>
+        <button class="chip" data-cat="Action">Action</button>
+        <button class="chip" data-cat="Comedy">Comedy</button>
+        <button class="chip" data-cat="Thriller">Thriller</button>
+        <button class="chip" data-cat="Sci-Fi">Sci-Fi</button>
+        <button class="chip" data-cat="Animation">Animation</button>
+      </div>
+
+      <!-- Search Results Section (Hidden unless searching) -->
+      <section class="movie-section" id="searchResultsSection" style="display:none;">
+        <div class="section-head">
+          <div class="section-title-group">
+            <span class="section-bar"></span>
+            <h2 class="section-title" id="searchHeading">Search Results</h2>
+          </div>
+          <button type="button" class="btn-outline" onclick="clearAllSearch()">Clear</button>
+        </div>
+        <div class="movie-grid" id="searchResultsGrid"></div>
+      </section>
+
+      <!-- Section 1: Watch & Download Ready Library (Admin + Starter Movies) -->
+      <section class="movie-section" id="downloadableSection">
+        <div class="section-head">
+          <div class="section-title-group">
+            <span class="section-bar"></span>
+            <h2 class="section-title">Instant Watch &amp; Download HD</h2>
+            <span class="section-badge green">Direct MP4 / HD</span>
+          </div>
+        </div>
+        <div class="movie-grid" id="downloadableGrid"></div>
+      </section>
+
+      <!-- Section 2: Daily Trending Movies (Auto TMDB Daily Feed) -->
+      <section class="movie-section" id="trendingSection">
+        <div class="section-head">
+          <div class="section-title-group">
+            <span class="section-bar"></span>
+            <h2 class="section-title">Daily Trending Movies</h2>
+            <span class="section-badge">Auto Updated Daily</span>
+          </div>
+        </div>
+        <div class="movie-grid" id="trendingGrid"></div>
+      </section>
+
+      <!-- Section 3: Bollywood / Hindi Cinema (Auto TMDB Hindi Feed) -->
+      <section class="movie-section" id="hindiSection">
+        <div class="section-head">
+          <div class="section-title-group">
+            <span class="section-bar"></span>
+            <h2 class="section-title">Latest Hindi &amp; Indian Releases</h2>
+            <span class="section-badge">India Feed</span>
+          </div>
+        </div>
+        <div class="movie-grid" id="hindiGrid"></div>
+      </section>
+
+      <!-- Section 4: Upcoming / Now Playing -->
+      <section class="movie-section" id="nowPlayingSection">
+        <div class="section-head">
+          <div class="section-title-group">
+            <span class="section-bar"></span>
+            <h2 class="section-title">New in Theatres &amp; Upcoming</h2>
+          </div>
+        </div>
+        <div class="movie-grid" id="nowPlayingGrid"></div>
+      </section>
+
+      <!-- App Highlights Strip -->
+      <section class="features-strip">
+        <div class="feature-tile">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </div>
+          <div>
+            <h4>Daily Auto-Updates</h4>
+            <p>Har roz nayi trending aur Indian releases automatic live hoti hain.</p>
+          </div>
+        </div>
+        <div class="feature-tile">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </div>
+          <div>
+            <h4>Smooth Online Player</h4>
+            <p>Direct MP4, HLS (.m3u8), Embed aur HD Trailers bina lag ke play karein.</p>
+          </div>
+        </div>
+        <div class="feature-tile">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <div>
+            <h4>Multi-Quality Download</h4>
+            <p>480p, 720p aur 1080p Full HD quality select karke seedha save karein.</p>
+          </div>
+        </div>
+        <div class="feature-tile">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div>
+            <h4>1-Tap Movie Request</h4>
+            <p>Koi movie nahi mili? Request bhejein aur Admin Panel se turant add karwayein.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- WATCHLIST VIEW -->
+    <div id="view-watchlist" class="view-panel">
+      <section class="movie-section">
+        <div class="section-head">
+          <div class="section-title-group">
+            <span class="section-bar"></span>
+            <h2 class="section-title">My Saved Watchlist</h2>
+          </div>
+          <button type="button" class="btn-outline" onclick="switchTab('home')">Browse Movies</button>
+        </div>
+        <div class="movie-grid" id="watchlistGrid"></div>
+        <div id="watchlistEmpty" class="empty-state" style="display:none;">
+          <h3>Aapki Watchlist abhi khali hai</h3>
+          <p>Kisi bhi movie ko open karke "Save to Watchlist" button dabayein.</p>
+          <button type="button" class="btn-primary" onclick="switchTab('home')">Explore Movies</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- DOWNLOADS HISTORY VIEW -->
+    <div id="view-downloads" class="view-panel">
+      <section class="movie-section">
+        <div class="section-head">
+          <div class="section-title-group">
+            <span class="section-bar"></span>
+            <h2 class="section-title">My Downloads &amp; Watch History</h2>
+          </div>
+          <button type="button" class="btn-outline" onclick="clearDownloadHistory()">Clear History</button>
+        </div>
+        <div class="history-list" id="downloadsList"></div>
+        <div id="downloadsEmpty" class="empty-state" style="display:none;">
+          <h3>Abhi koi download record nahi hai</h3>
+          <p>Kisi bhi movie ka 480p / 720p / 1080p download start karne par yahan list save ho jayegi.</p>
+          <button type="button" class="btn-primary" onclick="switchTab('home')">Find HD Movies</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- PROFILE VIEW -->
+    <div id="view-profile" class="view-panel">
+      <section class="movie-section">
+        <div class="admin-card" style="max-width:560px; margin: 0 auto;">
+          <div style="display:flex; align-items:center; gap:14px; margin-bottom:18px;">
+            <div id="profileAvatar" style="width:56px; height:56px; border-radius:50%; background:var(--brand-red); color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:800;">N</div>
+            <div>
+              <h2 id="profileName" style="font-size:19px; font-weight:800; color:var(--brand-navy);">Guest User</h2>
+              <p id="profileEmail" style="font-size:13px; color:var(--text-muted);">Login karke apni watchlist cloud pe sync karein</p>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px;">
+            <div class="stat-card">
+              <div class="stat-label">Saved Movies</div>
+              <div class="stat-value" id="statWatchlistCount">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Downloads</div>
+              <div class="stat-value" id="statDownloadCount">0</div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button type="button" class="btn-primary" id="profileLoginBtn" onclick="openModal('authModal')">Sign In / Create Account</button>
+            <button type="button" class="btn-outline" onclick="openModal('requestModal')">Request a New Movie</button>
+            <a href="admin.html" class="btn-secondary">Open Admin Dashboard</a>
+            <button type="button" class="btn-outline" id="profileLogoutBtn" style="display:none; color:var(--brand-red);" onclick="logoutUser()">Sign Out</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- Professional Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <img id="footerLogoImg" src="assets/logo.svg" alt="Nexitecinema" style="height:36px;" />
+          <p class="footer-desc">
+            Nexitecinema ek fast, mobile-first light-theme movie hub hai jahan daily nayi movies update hoti hain, online HD player aur quick download options ke sath.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Explore</h4>
+          <ul class="footer-links">
+            <li><button onclick="switchTab('home')">Home &amp; Trending</button></li>
+            <li><button onclick="filterFromFooter('downloadable')">Full HD Downloads</button></li>
+            <li><button onclick="filterFromFooter('Hindi')">Hindi / Bollywood</button></li>
+            <li><button onclick="switchTab('watchlist')">My Watchlist</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Tools &amp; Support</h4>
+          <ul class="footer-links">
+            <li><button onclick="openModal('requestModal')">Request a Movie</button></li>
+            <li><a href="admin.html">Admin Panel</a></li>
+            <li><button onclick="openInfoModal('dmca')">DMCA &amp; Content Policy</button></li>
+            <li><button onclick="openInfoModal('privacy')">Privacy Policy</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Connect with Nexite</h4>
+          <ul class="footer-links">
+            <li><a id="footerTelegram" href="https://t.me/mahipalparihar" target="_blank" rel="noopener">Telegram Channel</a></li>
+            <li><a id="footerInstagram" href="https://instagram.com/nexiteofficial" target="_blank" rel="noopener">Instagram (@nexiteofficial)</a></li>
+            <li><button onclick="openInfoModal('about')">About Nexitecinema</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 <strong id="footerBrandText">Nexitecinema</strong>. Powered by Nexite.</span>
+        <span>Movie metadata powered by TMDB API. Only authorized &amp; admin-managed media links are hosted.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <button type="button" class="bottom-nav-btn active" data-tab="home" onclick="switchTab('home')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="search" onclick="focusMobileSearch()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <span>Search</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="watchlist" onclick="switchTab('watchlist')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+      <span>Saved</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="downloads" onclick="switchTab('downloads')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Downloads</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="profile" onclick="switchTab('profile')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <!-- MOVIE DETAILS, PLAYER & DOWNLOAD MODAL -->
+  <div class="modal-backdrop" id="movieModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalMovieTitle">Movie Details</h3>
+        <button type="button" class="modal-close" onclick="closeMovieModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Player Area -->
+        <div class="player-container" id="playerContainer"></div>
+
+        <!-- Metadata & Action Row -->
+        <div class="movie-detail-meta" id="modalMovieMeta"></div>
+        <p id="modalMovieOverview" style="font-size:14px; color:var(--text-secondary); margin-bottom:16px;"></p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+          <button type="button" class="btn-primary" id="modalPlayBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Play Online
+          </button>
+          <button type="button" class="btn-outline" id="modalTrailerBtn" style="display:none;">
+            Watch Official Trailer
+          </button>
+          <button type="button" class="btn-outline" id="modalWatchlistBtn">
+            + Save to Watchlist
+          </button>
+          <button type="button" class="btn-outline" id="modalShareBtn">
+            Share
+          </button>
+        </div>
+
+        <!-- Multi-Quality Download Section -->
+        <div class="download-box" id="modalDownloadBox">
+          <h4>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#D71920" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Direct HD Download Options
+          </h4>
+          <div id="modalQualityList" class="quality-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH / LOGIN MODAL -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-dialog small">
+      <div class="modal-header">
+        <h3 class="modal-title">Sign In to Nexitecinema</h3>
+        <button type="button" class="modal-close" onclick="closeModal('authModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <button type="button" class="btn-outline" style="width:100%; margin-bottom:14px; height:44px;" onclick="loginWithGoogle()">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          Continue with Google
+        </button>
+
+        <div style="text-align:center; font-size:12px; color:var(--text-muted); margin-bottom:14px;">— OR USE EMAIL —</div>
+
+        <form id="emailAuthForm" onsubmit="handleEmailAuth(event)">
+          <div class="form-group">
+            <label class="form-label">Your Name (Signup ke liye)</label>
+            <input type="text" id="authName" class="form-control" placeholder="e.g. Rahul Sharma" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" id="authEmail" class="form-control" required placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" id="authPassword" class="form-control" required minlength="6" placeholder="Minimum 6 characters" />
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%; height:44px;">Login / Register</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- REQUEST MOVIE MODAL -->
+  <div class="modal-backdrop" id="requestModal">
+    <div class="modal-dialog small">
+      <div class="modal-header">
+        <h3 class="modal-title">Request a Movie</h3>
+        <button type="button" class="modal-close" onclick="closeModal('requestModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13.5px; color:var(--text-secondary); margin-bottom:14px;">
+          Jo movie aapko dekhni ya download karni hai uska naam bhejein. Admin Panel par request turant pahunch jayegi.
+        </p>
+        <form id="movieRequestForm" onsubmit="submitMovieRequest(event)">
+          <div class="form-group">
+            <label class="form-label">Movie Name *</label>
+            <input type="text" id="reqMovieName" class="form-control" required placeholder="e.g. Pushpa 2 / Fighter" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Release Year</label>
+            <input type="text" id="reqMovieYear" class="form-control" placeholder="e.g. 2026" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Language &amp; Quality</label>
+            <select id="reqMovieLang" class="form-control">
+              <option value="Hindi 1080p">Hindi (1080p HD)</option>
+              <option value="Hindi Dubbed 720p">Hindi Dubbed (720p)</option>
+              <option value="English 1080p">English (1080p HD)</option>
+              <option value="South Indian Dual Audio">South Dual Audio</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%; height:44px;">Submit Movie Request</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO / POLICY MODAL -->
+  <div class="modal-backdrop" id="infoModal">
+    <div class="modal-dialog small">
+      <div class="modal-header">
+        <h3 class="modal-title" id="infoModalTitle">Information</h3>
+        <button type="button" class="modal-close" onclick="closeModal('infoModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="infoModalBody" style="font-size:14px; color:var(--text-secondary); line-height:1.65;"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

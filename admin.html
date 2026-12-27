@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>Admin Panel — Nexitecinema</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+</head>
+<body style="padding-bottom: 40px;">
+
+  <!-- Admin Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-link">
+        <img src="assets/logo.svg" alt="Nexitecinema" class="brand-logo-img" />
+      </a>
+      <div class="header-actions">
+        <span class="sync-pill" id="adminSyncBadge">Checking Mode...</span>
+        <a href="index.html" class="btn-outline">View Live App</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="margin-top:24px;">
+
+    <!-- Admin Login Gate -->
+    <section id="adminLoginGate" class="admin-card" style="max-width:460px; margin: 30px auto;">
+      <h2 style="font-size:20px; font-weight:800; color:var(--brand-navy); margin-bottom:6px;">Admin Dashboard Access</h2>
+      <p style="font-size:13.5px; color:var(--text-secondary); margin-bottom:18px;">
+        Apna Admin PIN (default: <strong>2026</strong>) dalein ya Firebase Google Admin account se login karein.
+      </p>
+
+      <form onsubmit="unlockWithPin(event)">
+        <div class="form-group">
+          <label class="form-label">Admin Access PIN</label>
+          <input type="password" id="adminPinInput" class="form-control" placeholder="Enter PIN from config.js" required />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; height:44px; margin-bottom:12px;">Unlock Dashboard</button>
+      </form>
+
+      <button type="button" id="adminGoogleBtn" class="btn-outline" style="width:100%; height:44px;" onclick="unlockWithGoogle()">
+        Sign in with Authorized Google Account
+      </button>
+    </section>
+
+    <!-- Main Dashboard (Hidden until unlocked) -->
+    <div id="adminDashboard" style="display:none;">
+
+      <!-- Stats Row -->
+      <div class="admin-grid-stats">
+        <div class="stat-card">
+          <div class="stat-label">Total Custom Movies</div>
+          <div class="stat-value" id="statMoviesCount">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Movie Requests</div>
+          <div class="stat-value" id="statReqCount">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">TMDB Auto-Feed</div>
+          <div class="stat-value" id="statTmdbState" style="font-size:18px; margin-top:10px;">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Cloud Storage</div>
+          <div class="stat-value" id="statCloudState" style="font-size:18px; margin-top:10px;">—</div>
+        </div>
+      </div>
+
+      <!-- Admin Navigation Tabs -->
+      <div class="admin-tabs">
+        <button class="chip active" data-atab="add" onclick="switchAdminTab('add', this)">+ Add / Edit Movie</button>
+        <button class="chip" data-atab="manage" onclick="switchAdminTab('manage', this)">Manage Movies</button>
+        <button class="chip" data-atab="requests" onclick="switchAdminTab('requests', this)">User Requests</button>
+        <button class="chip" data-atab="branding" onclick="switchAdminTab('branding', this)">Logo &amp; Settings</button>
+      </div>
+
+      <!-- TAB 1: ADD / EDIT MOVIE -->
+      <section id="atab-add" class="admin-card">
+        <h3 style="font-size:17px; font-weight:800; color:var(--brand-navy); margin-bottom:14px;">
+          Add Movie with Watch &amp; HD Download Links
+        </h3>
+
+        <!-- 1-Click TMDB Auto-Fill Box -->
+        <div style="background:var(--bg-page); border:1px solid var(--border-light); border-radius:12px; padding:14px; margin-bottom:18px;">
+          <label class="form-label">1-Click TMDB Auto-Fill (Poster, Rating, Overview sab automatic bhar jayega)</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="tmdbQuickSearch" class="form-control" placeholder="Type movie name (e.g. Jawan, Animal, Kalki)..." />
+            <button type="button" class="btn-secondary" onclick="searchTmdbForAdmin()">Fetch</button>
+          </div>
+          <div id="tmdbQuickResults"></div>
+        </div>
+
+        <form id="movieForm" onsubmit="saveAdminMovie(event)">
+          <input type="hidden" id="editMovieId" value="" />
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Movie Title *</label>
+              <input type="text" id="mTitle" class="form-control" required placeholder="e.g. Fighter" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">TMDB ID (Optional — Daily feed link attach karne ke liye)</label>
+              <input type="text" id="mTmdbId" class="form-control" placeholder="Auto-filled from TMDB" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Release Year</label>
+              <input type="text" id="mYear" class="form-control" value="2026" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Rating (out of 10)</label>
+              <input type="text" id="mRating" class="form-control" value="8.2" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Language</label>
+              <input type="text" id="mLanguage" class="form-control" value="Hindi" placeholder="Hindi / Dual Audio / English" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Primary Category</label>
+              <select id="mCategory" class="form-control">
+                <option value="Hindi">Hindi / Bollywood</option>
+                <option value="Action">Action</option>
+                <option value="Comedy">Comedy</option>
+                <option value="Thriller">Thriller</option>
+                <option value="Sci-Fi">Sci-Fi</option>
+                <option value="Animation">Animation</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Poster Image URL *</label>
+              <input type="url" id="mPoster" class="form-control" required placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Backdrop Banner URL</label>
+              <input type="url" id="mBackdrop" class="form-control" placeholder="https://..." />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Story / Overview</label>
+            <textarea id="mOverview" class="form-control" rows="3" placeholder="Short description of the movie..."></textarea>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border-light); margin:18px 0;" />
+          <h4 style="font-size:15px; font-weight:800; color:var(--brand-red); margin-bottom:12px;">
+            Online Watch &amp; Multi-Quality Download Links
+          </h4>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Online Stream URL (Direct .mp4 / .m3u8 / Embed URL)</label>
+              <input type="url" id="mStreamUrl" class="form-control" placeholder="https://.../movie.mp4" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">YouTube Trailer ID (Optional)</label>
+              <input type="text" id="mTrailerKey" class="form-control" placeholder="e.g. eRsGyueVLvQ" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">480p Download Link</label>
+              <input type="url" id="mDl480" class="form-control" placeholder="https://.../480p.mp4" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">480p Size Label</label>
+              <input type="text" id="mSize480" class="form-control" value="450 MB" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">720p HD Download Link</label>
+              <input type="url" id="mDl720" class="form-control" placeholder="https://.../720p.mp4" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">720p Size Label</label>
+              <input type="text" id="mSize720" class="form-control" value="1.1 GB" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">1080p Full HD Download Link</label>
+              <input type="url" id="mDl1080" class="form-control" placeholder="https://.../1080p.mp4" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">1080p Size Label</label>
+              <input type="text" id="mSize1080" class="form-control" value="2.3 GB" />
+            </div>
+          </div>
+
+          <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="mFeatured" style="width:18px; height:18px;" />
+            <label for="mFeatured" style="font-size:14px; font-weight:700; color:var(--brand-navy);">Show in Top Hero Featured Slider</label>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn-primary" id="saveMovieBtn">Publish Movie Live</button>
+            <button type="button" class="btn-outline" onclick="resetMovieForm()">Reset Form</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 2: MANAGE MOVIES -->
+      <section id="atab-manage" class="admin-card" style="display:none;">
+        <h3 style="font-size:17px; font-weight:800; color:var(--brand-navy); margin-bottom:14px;">Published Movies Library</h3>
+        <div id="adminMoviesList" class="history-list"></div>
+      </section>
+
+      <!-- TAB 3: USER REQUESTS -->
+      <section id="atab-requests" class="admin-card" style="display:none;">
+        <h3 style="font-size:17px; font-weight:800; color:var(--brand-navy); margin-bottom:14px;">User Movie Requests</h3>
+        <div id="adminRequestsList" class="history-list"></div>
+      </section>
+
+      <!-- TAB 4: BRANDING & LOGO -->
+      <section id="atab-branding" class="admin-card" style="display:none;">
+        <h3 style="font-size:17px; font-weight:800; color:var(--brand-navy); margin-bottom:14px;">App Branding, Logo &amp; Top Notice</h3>
+        <form onsubmit="saveBrandingSettings(event)">
+          <div class="form-group">
+            <label class="form-label">App Name</label>
+            <input type="text" id="sAppName" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Custom Logo URL (SVG / PNG URL — blank chhodne par default Nexitecinema logo chalega)</label>
+            <input type="text" id="sLogoUrl" class="form-control" placeholder="assets/logo.svg ya https://..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Top Announcement Bar Text</label>
+            <input type="text" id="sAnnouncement" class="form-control" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Telegram Channel URL</label>
+              <input type="url" id="sTelegram" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Instagram URL</label>
+              <input type="url" id="sInstagram" class="form-control" />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Save Branding Live</button>
+        </form>
+      </section>
+
+    </div>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

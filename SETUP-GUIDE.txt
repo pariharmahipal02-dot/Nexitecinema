@@ -1,0 +1,46 @@
+=========================================================
+NEXITECINEMA - FINAL SETUP GUIDE (MOBILE / GITHUB / VERCEL)
+=========================================================
+
+Is ZIP mein sab kuch ready hai. Aapko sirf EK file edit karni hai: config.js
+
+STEP 1: ZIP extract karein aur GitHub repo mein upload karein
+- Saari files (index.html, admin.html, config.js, css/, js/, assets/, manifest.json, sw.js, vercel.json) GitHub par upload karein.
+- Vercel par apna GitHub repo import karke Deploy daba dein (Build Command khali chhod dein — zero npm errors!).
+
+STEP 2: Daily Automatic New Movies ke liye TMDB API Key dalein (FREE)
+1. https://www.themoviedb.org/ par free account banayein.
+2. Settings -> API -> Create -> Developer -> v3 API Key copy karein.
+3. config.js open karein aur `TMDB_API_KEY: ""` mein paste kar dein.
+Ab aapka app har roz automatically Trending, Hindi/Bollywood aur New Releases fetch karega!
+
+STEP 3: Real Login & Cloud Admin Panel ke liye Firebase Keys dalein (FREE)
+1. https://console.firebase.google.com/ par project banayein.
+2. Authentication -> Sign-in method -> Email/Password aur Google ON karein.
+3. Firestore Database -> Create Database (Production/Test mode) ON karein.
+4. Project Settings -> Your Apps -> Web (</>) -> Firebase config copy karke `config.js` ke `FIREBASE` block mein paste karein.
+5. `ADMIN_EMAILS` mein apna Gmail dalein aur `ADMIN_PIN` apna secret PIN set karein (default: 2026).
+
+STEP 4: Firestore Security Rules (Firebase Console -> Firestore -> Rules mein paste karein)
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /movies/{doc} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /settings/{doc} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /requests/{doc} {
+      allow create: if true;
+      allow read, update, delete: if request.auth != null;
+    }
+  }
+}
+
+STEP 5: Admin Panel kaise use karein
+- Apne live Vercel link ke aage `/admin.html` lagayein (e.g. yoursite.vercel.app/admin.html).
+- Admin PIN ya Google se unlock karein.
+- "1-Click TMDB Auto-Fill" se movie search karein -> Auto-Fill click karein -> apna Stream URL (.mp4/.m3u8/embed) aur 480p/720p/1080p Download Links paste karke Publish kar dein!
