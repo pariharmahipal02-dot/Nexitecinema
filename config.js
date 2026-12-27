@@ -16,12 +16,12 @@ window.NEXITE_CONFIG = {
 
   // 2. Firebase Web App Config (Required: Login, Watchlist, Movies & Requests)
   FIREBASE: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: "AIzaSyCJdFHq5nBkPnD-TT2TPpP7q-dBdtgC_zM",
+    authDomain: "nexitecinema.firebaseapp.com",
+    projectId: "nexitecinema",
+    storageBucket: "nexitecinema.firebasestorage.app",
+    messagingSenderId: "688328586179",
+    appId: "1:688328586179:web:6df04554b41634092a8376"
   },
 
   // 3. Admin UID (Firebase Console -> Authentication -> Users se apna Google UID copy karein)
