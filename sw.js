@@ -1,4 +1,4 @@
-const CACHE_NAME = "nexitecinema-v8";
+const CACHE_NAME = "nexitecinema-v9";
 const OFFLINE_ASSETS = [
   "/offline.html",
   "/manifest.json",
