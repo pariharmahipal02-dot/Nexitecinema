@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#FFFFFF" />
-  <meta name="description" content="Nexitecinema — Stream official trailers, discover daily movies, and download free public domain & licensed HD cinema." />
+  <meta name="description" content="Nexitecinema — Watch free official Hindi & South full movies, daily trailers, and download public domain & licensed HD cinema." />
   <title>Nexitecinema — Stream &amp; Download HD</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230F172A'/%3E%3Crect x='11' y='16' width='7.5' height='32' fill='%23FFFFFF'/%3E%3Crect x='30.5' y='16' width='7.5' height='32' fill='%23FFFFFF'/%3E%3Cpolygon points='11,16 18.5,16 38,48 30.5,48' fill='%23E11D2E'/%3E%3Cpolygon points='42.5,22.5 54.5,32 42.5,41.5' fill='%23E11D2E'/%3E%3C/svg%3E" />
@@ -43,7 +43,7 @@
     .container { width:100%; max-width:1240px; margin:0 auto; padding:0 16px; }
     @media(min-width:768px){ .container { padding:0 24px; } }
 
-    /* Single Clean Light-Theme Opening Intro (~1.1s) */
+    /* Single Light-Theme Opening Intro (~1.1s) */
     .app-intro {
       position:fixed; inset:0; z-index:999;
       background:linear-gradient(160deg,#FFFFFF 0%,#F1F5F9 100%);
@@ -212,6 +212,12 @@
     @media(min-width:900px){ .grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px; } }
     @media(min-width:1180px){ .grid { grid-template-columns:repeat(6,minmax(0,1fr)); } }
 
+    /* Widescreen Grid specifically for YouTube Full Movies (16:9 posters look crisp) */
+    .grid-wide { display:grid; grid-template-columns:repeat(1,minmax(0,1fr)); gap:14px; }
+    @media(min-width:520px){ .grid-wide { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(min-width:860px){ .grid-wide { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media(min-width:1180px){ .grid-wide { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+
     .card {
       background:#FFF; border:1px solid var(--border); border-radius:var(--r-md); overflow:hidden;
       display:flex; flex-direction:column; cursor:pointer; box-shadow:var(--sh-xs);
@@ -223,15 +229,18 @@
     .card:active { transform:scale(.98); }
 
     .poster-wrap { position:relative; aspect-ratio:2/3; background:var(--muted); overflow:hidden; }
+    .poster-wrap.wide { aspect-ratio:16/9; }
     .poster-img { width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .35s ease, transform .42s var(--ease); }
     .poster-img.loaded { opacity:1; }
     .card:hover .poster-img { transform:scale(1.06); }
     .card-top { position:absolute; top:8px; left:8px; right:8px; display:flex; justify-content:space-between; align-items:center; }
     .rating-badge { background:rgba(15,23,42,.86); color:#FACC15; font-size:11px; font-weight:700; padding:3px 7px; border-radius:7px; }
+    .dur-badge { background:rgba(15,23,42,.86); color:#FFF; font-size:11px; font-weight:700; padding:3px 7px; border-radius:7px; }
     .bm-btn { width:29px; height:29px; border-radius:50%; border:none; background:rgba(255,255,255,.94); color:var(--ink); display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.15); transition:transform .2s var(--spring), background .2s; }
     .bm-btn.saved { background:var(--brand); color:#FFF; animation:popBounce .32s var(--spring); }
     @keyframes popBounce { 0%{transform:scale(.8);} 60%{transform:scale(1.18);} 100%{transform:scale(1);} }
     .rights-badge { position:absolute; bottom:8px; left:8px; background:var(--green); color:#FFF; font-size:10px; font-weight:700; padding:3px 8px; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,.22); }
+    .yt-badge { position:absolute; bottom:8px; left:8px; background:var(--brand); color:#FFF; font-size:10px; font-weight:700; padding:3px 8px; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,.22); }
     .card-body { padding:10px; display:flex; flex-direction:column; flex:1; }
     .card-title { font-family:'Plus Jakarta Sans',sans-serif; font-size:13.5px; font-weight:700; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; margin-bottom:4px; }
     .card-meta { font-size:12px; color:var(--ink3); display:flex; justify-content:space-between; margin-bottom:8px; }
@@ -395,6 +404,7 @@
 
     <div class="drawer-group-title">Browse</div>
     <button class="drawer-link" onclick="drawerNav('home','all')">Home &amp; Daily Feed</button>
+    <button class="drawer-link" onclick="drawerNav('home','full_yt')">Free Full Movies (YouTube)</button>
     <button class="drawer-link" onclick="drawerNav('home','downloadable')">Free MP4 Downloads</button>
     <button class="drawer-link" onclick="drawerNav('home','Hindi')">Hindi / Bollywood</button>
     <button class="drawer-link" onclick="drawerNav('home','South')">South Indian Cinema</button>
@@ -441,7 +451,7 @@
       <div class="header-search">
         <div class="search-box">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input id="desktopSearch" class="search-input" type="text" placeholder="Search Hindi, South, Hollywood, Free MP4..." autocomplete="off" />
+          <input id="desktopSearch" class="search-input" type="text" placeholder="Search Full Hindi, South, Hollywood, MP4..." autocomplete="off" />
           <button id="desktopClear" class="search-clear" type="button" aria-label="Clear">&times;</button>
         </div>
       </div>
@@ -459,7 +469,7 @@
     <div class="mobile-search">
       <div class="search-box">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="mobileSearch" class="search-input" type="text" placeholder="Search movies, genres, languages..." autocomplete="off" />
+        <input id="mobileSearch" class="search-input" type="text" placeholder="Search full movies, genres, languages..." autocomplete="off" />
         <button id="mobileClear" class="search-clear" type="button" aria-label="Clear">&times;</button>
       </div>
     </div>
@@ -478,7 +488,7 @@
               <span class="pill-meta" id="heroMeta">HD Cinema</span>
             </div>
             <h1 class="hero-title" id="heroTitle">Loading Today's Cinema...</h1>
-            <p class="hero-desc" id="heroDesc">Fetching fresh daily releases and free downloadable HD titles.</p>
+            <p class="hero-desc" id="heroDesc">Fetching fresh full Hindi &amp; South movies, trailers, and downloadable HD cinema.</p>
             <div class="hero-btns" id="heroBtns"></div>
           </div>
           <div class="hero-dots" id="heroDots"></div>
@@ -489,6 +499,7 @@
       <div class="toolbar">
         <div class="filter-bar" id="filterBar">
           <button class="chip active" data-cat="all">All</button>
+          <button class="chip" data-cat="full_yt">Free Full Movies</button>
           <button class="chip" data-cat="downloadable">Free MP4</button>
           <button class="chip" data-cat="Hindi">Hindi</button>
           <button class="chip" data-cat="South">South Indian</button>
@@ -521,15 +532,27 @@
         <div class="grid" id="searchGrid"></div>
       </section>
 
-      <!-- 1. Daily Free Downloadable Movies -->
+      <!-- 1. Official Free Full Movies — Hindi & South (YouTube Data API v3) -->
+      <section class="section" id="ytFullSection" style="display:none;">
+        <div class="sec-head">
+          <div class="sec-left">
+            <span class="sec-bar"></span>
+            <h2 class="sec-title">Free Full Movies (Hindi &amp; South)</h2>
+            <span class="tag">Official YouTube HD</span>
+          </div>
+        </div>
+        <div class="grid-wide" id="ytFullGrid"></div>
+      </section>
+
+      <!-- 2. Daily Free Downloadable Movies (Internet Archive) -->
       <section class="section" id="dailyFreeSection">
         <div class="sec-head">
-          <div class="sec-left"><span class="sec-bar"></span><h2 class="sec-title">Daily Free Movies (Watch &amp; Download)</h2><span class="tag green">Auto Updated</span></div>
+          <div class="sec-left"><span class="sec-bar"></span><h2 class="sec-title">Daily Free Movies (Watch &amp; Download)</h2><span class="tag green">MP4 Download</span></div>
         </div>
         <div class="grid" id="dailyFreeGrid"></div>
       </section>
 
-      <!-- 2. Nexite Exclusive Library (Firestore) -->
+      <!-- 3. Nexite Exclusive Library (Firestore) -->
       <section class="section" id="librarySection" style="display:none;">
         <div class="sec-head">
           <div class="sec-left"><span class="sec-bar"></span><h2 class="sec-title">Nexite Exclusive Library</h2><span class="tag green">Verified Rights</span></div>
@@ -537,7 +560,7 @@
         <div class="grid" id="libraryGrid"></div>
       </section>
 
-      <!-- 3. Trending Today (TMDB) -->
+      <!-- 4. Trending Today (TMDB) -->
       <section class="section" id="trendingSection" style="display:none;">
         <div class="sec-head">
           <div class="sec-left"><span class="sec-bar"></span><h2 class="sec-title">Trending Today</h2><span class="tag">Daily Feed</span></div>
@@ -545,7 +568,7 @@
         <div class="grid" id="trendingGrid"></div>
       </section>
 
-      <!-- 4. Latest Hindi / Bollywood (TMDB) -->
+      <!-- 5. Latest Hindi / Bollywood (TMDB) -->
       <section class="section" id="hindiSection" style="display:none;">
         <div class="sec-head">
           <div class="sec-left"><span class="sec-bar"></span><h2 class="sec-title">Latest Hindi &amp; Bollywood</h2><span class="tag">India Top</span></div>
@@ -553,7 +576,7 @@
         <div class="grid" id="hindiGrid"></div>
       </section>
 
-      <!-- 5. South Indian Cinema (TMDB) -->
+      <!-- 6. South Indian Cinema (TMDB) -->
       <section class="section" id="southSection" style="display:none;">
         <div class="sec-head">
           <div class="sec-left"><span class="sec-bar"></span><h2 class="sec-title">South Indian Cinema</h2><span class="tag">Telugu • Tamil • Kannada</span></div>
@@ -561,7 +584,7 @@
         <div class="grid" id="southGrid"></div>
       </section>
 
-      <!-- 6. Hollywood & Now Playing (TMDB) -->
+      <!-- 7. Hollywood & Now Playing (TMDB) -->
       <section class="section" id="nowPlayingSection" style="display:none;">
         <div class="sec-head">
           <div class="sec-left"><span class="sec-bar"></span><h2 class="sec-title">Now in Theatres &amp; Hollywood</h2></div>
@@ -636,7 +659,7 @@
             <text x="62" y="32" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="21" font-weight="800" fill="#0F172A">NEXITE<tspan fill="#E11D2E">CINEMA</tspan></text>
             <text x="63" y="44" font-family="Inter, Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="1.4" fill="#64748B">STREAM &amp; DOWNLOAD HD</text>
           </svg>
-          <p class="footer-desc">Daily updated cinema hub for streaming official trailers, discovering OTT releases, and downloading verified public domain HD movies.</p>
+          <p class="footer-desc">Daily updated cinema hub for watching official free Hindi &amp; South movies, exploring OTT releases, and downloading public domain HD cinema.</p>
         </div>
         <div>
           <h4 class="footer-h">Explore</h4>
@@ -664,7 +687,7 @@
       </div>
       <div class="footer-bottom">
         <span>&copy; 2026 <strong id="footerBrand">Nexitecinema</strong>. All rights reserved.</span>
-        <span>Public Domain films via Internet Archive • Metadata via TMDB API.</span>
+        <span>Official Streams via YouTube API • Public Domain via Internet Archive • Metadata via TMDB.</span>
       </div>
     </div>
   </footer>
@@ -709,7 +732,7 @@
       <div class="modal-bd">
         <div class="player-stage" id="playerStage"></div>
 
-        <!-- Pro Video Controls (Speed & PiP) -->
+        <!-- Pro Video Controls (Speed & PiP for MP4/HLS streams) -->
         <div class="player-bar" id="playerBar">
           <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
             <span style="font-size:12px;font-weight:700;color:var(--ink2);margin-right:4px;">Speed:</span>
@@ -730,7 +753,7 @@
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
           <button type="button" class="btn btn-primary" id="modalPlayBtn">Play Online</button>
           <button type="button" class="btn btn-ghost" id="modalTrailerBtn" style="display:none;">Official Trailer</button>
-          <a id="modalYtFallback" class="btn btn-ghost" href="#" target="_blank" rel="noopener" style="display:none;">Watch Trailer on YouTube</a>
+          <a id="modalYtFallback" class="btn btn-ghost" href="#" target="_blank" rel="noopener" style="display:none;">Watch on YouTube</a>
           <button type="button" class="btn btn-ghost" id="modalSaveBtn">+ Watchlist</button>
           <button type="button" class="btn btn-ghost" id="modalShareBtn">Share</button>
         </div>
@@ -826,24 +849,30 @@
     const CFG = window.NEXITE_CONFIG || {};
     const VALID_RIGHTS = { own: "Original / Owned", cc: "Creative Commons", public_domain: "Public Domain" };
     const TMDB = "https://api.themoviedb.org/3", IMG5 = "https://image.tmdb.org/t/p/w500", IMG12 = "https://image.tmdb.org/t/p/w1280";
+    const YT_API = "https://www.googleapis.com/youtube/v3";
     const GENRES = { 28:"Action", 12:"Adventure", 16:"Animation", 35:"Comedy", 80:"Crime", 18:"Drama", 14:"Fantasy", 27:"Horror", 10749:"Romance", 878:"Sci-Fi", 53:"Thriller", 10751:"Family" };
+    const DEFAULT_YT_CHANNELS = [
+      { name: "Goldmines", id: "UCyoXW-Dse7fURq30EWl_CUA", tag: "South" },
+      { name: "Shemaroo Movies", id: "UCBOmfqgTZi7yDp4-3Lr_3lA", tag: "Hindi" },
+      { name: "Rajshri", id: "UCEKWXRsfUHkan-D_ljU8Asw", tag: "Hindi" }
+    ];
 
     let db = null, auth = null, fbReady = false, currentUser = null;
     let hls = null, pwaPrompt = null, waitingWorker = null, curMovie = null, authMode = "login";
-    let archiveMovies = [], firestoreMovies = [], tmdbTrend = [], tmdbHindi = [], tmdbSouth = [], tmdbNow = [];
+    let ytFullMovies = [], archiveMovies = [], firestoreMovies = [], tmdbTrend = [], tmdbHindi = [], tmdbSouth = [], tmdbNow = [];
     let watchlist = [], downloads = [], heroSlides = [], heroIdx = 0, heroTimer = null;
     let activeCat = "all", activeSort = "default";
 
-    /* 1. Single Light-Theme Opening Animation (< 1.2s, skips in installed PWA & reduced motion) */
+    /* 1. Single Light-Theme Opening Animation (< 1.2s) */
     (function runIntro() {
       const el = document.getElementById("appIntro");
       const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
-      if (!el || reduced || isStandalone || sessionStorage.getItem("nx_intro_v10") === "1") {
+      if (!el || reduced || isStandalone || sessionStorage.getItem("nx_intro_v11") === "1") {
         if (el) el.remove();
         return;
       }
-      sessionStorage.setItem("nx_intro_v10", "1");
+      sessionStorage.setItem("nx_intro_v11", "1");
       setTimeout(() => {
         el.classList.add("out");
         setTimeout(() => el.remove(), 340);
@@ -870,12 +899,18 @@
         updateAuthUI();
       }
 
-      await Promise.all([loadCloudSettings(), loadDailyArchiveMovies(), loadFirestoreMovies(), loadAllTmdbDaily()]);
+      await Promise.all([
+        loadCloudSettings(),
+        loadYoutubeFullMovies(false),
+        loadDailyArchiveMovies(),
+        loadFirestoreMovies(),
+        loadAllTmdbDaily()
+      ]);
       renderHero();
       renderAll();
     });
 
-    /* Auto-updating Service Worker + Force Cache Clear */
+    /* Auto-updating Service Worker */
     function registerAutoUpdatingSW() {
       if (!("serviceWorker" in navigator)) return;
       navigator.serviceWorker.register("sw.js").then(reg => {
@@ -885,9 +920,7 @@
           const nw = reg.installing;
           if (!nw) return;
           nw.addEventListener("statechange", () => {
-            if (nw.state === "installed" && navigator.serviceWorker.controller) {
-              showUpdateBanner(nw);
-            }
+            if (nw.state === "installed" && navigator.serviceWorker.controller) showUpdateBanner(nw);
           });
         });
       }).catch(() => {});
@@ -912,7 +945,7 @@
 
     window.clearAppCacheAndReload = async () => {
       toggleDrawer(false);
-      toast("Clearing old cache and loading latest version...");
+      toast("Clearing cache and loading latest version...");
       try {
         if ("caches" in window) {
           const keys = await caches.keys();
@@ -922,7 +955,7 @@
           const regs = await navigator.serviceWorker.getRegistrations();
           await Promise.all(regs.map(r => r.unregister()));
         }
-        sessionStorage.removeItem("nx_intro_v10");
+        sessionStorage.clear();
       } catch {}
       location.replace(location.pathname + "?v=" + Date.now());
     };
@@ -957,7 +990,6 @@
       } catch {}
     }
 
-    /* Drawer Controls */
     window.toggleDrawer = open => {
       document.getElementById("sideDrawer").classList.toggle("open", open);
       document.getElementById("drawerBg").classList.toggle("open", open);
@@ -971,7 +1003,132 @@
       }
     };
 
-    /* Daily Free Public Domain Movies (Internet Archive) */
+    /* =====================================================================
+       2. YOUTUBE DATA API v3 — QUOTA-SMART FULL HINDI & SOUTH MOVIES FEED
+       Uses playlistItems (1 unit) + videos.list (1 unit) & filters >= 45m!
+       ===================================================================== */
+    function parseIsoSeconds(iso) {
+      const m = String(iso || "").match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+      if (!m) return 0;
+      return (parseInt(m[1] || 0, 10) * 3600) + (parseInt(m[2] || 0, 10) * 60) + parseInt(m[3] || 0, 10);
+    }
+
+    function formatDur(sec) {
+      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+      return h ? `${h}h ${m}m` : `${m}m`;
+    }
+
+    async function loadYoutubeFullMovies(force) {
+      const key = (CFG.YOUTUBE_API_KEY || "").trim();
+      if (!key || key === "PASTE_YOUR_YOUTUBE_API_KEY_HERE") { ytFullMovies = []; return; }
+
+      if (!force) {
+        try {
+          const cached = JSON.parse(sessionStorage.getItem("nx_yt_full_v11") || "null");
+          if (Array.isArray(cached) && cached.length) { ytFullMovies = cached; return; }
+        } catch {}
+      }
+
+      const channels = Array.isArray(CFG.YOUTUBE_CHANNELS) && CFG.YOUTUBE_CHANNELS.length
+        ? CFG.YOUTUBE_CHANNELS
+        : DEFAULT_YT_CHANNELS;
+
+      try {
+        // Step A: Fetch recent uploads from each official channel (1 quota unit each)
+        const idTagMap = new Map();
+        await Promise.all(channels.map(async ch => {
+          const uploadsPlaylist = String(ch.id || "").replace(/^UC/, "UU");
+          if (!uploadsPlaylist) return;
+          const res = await fetch(`${YT_API}/playlistItems?part=contentDetails&maxResults=25&playlistId=${encodeURIComponent(uploadsPlaylist)}&key=${encodeURIComponent(key)}`);
+          if (!res.ok) return;
+          const j = await res.json();
+          (j.items || []).forEach(it => {
+            const vid = it.contentDetails && it.contentDetails.videoId;
+            if (vid && !idTagMap.has(vid)) idTagMap.set(vid, ch.tag || "Hindi");
+          });
+        }));
+
+        let ids = Array.from(idTagMap.keys()).slice(0, 50);
+
+        // Step B: Batch fetch duration & embeddability (1 quota unit total for up to 50 videos)
+        let fullList = [];
+        if (ids.length) {
+          const vRes = await fetch(`${YT_API}/videos?part=snippet,contentDetails,status&id=${ids.join(",")}&key=${encodeURIComponent(key)}`);
+          if (vRes.ok) {
+            const vJson = await vRes.json();
+            fullList = normalizeYtVideos(vJson.items || [], idTagMap);
+          }
+        }
+
+        // Step C: Smart fallback if channels recently uploaded mostly clips/shorts
+        if (fullList.length < 4) {
+          const sRes = await fetch(`${YT_API}/search?part=snippet&type=video&videoDuration=long&videoEmbeddable=true&regionCode=IN&maxResults=12&q=${encodeURIComponent("hindi dubbed full movie official")}&key=${encodeURIComponent(key)}`);
+          if (sRes.ok) {
+            const sJson = await sRes.json();
+            const sIds = (sJson.items || []).map(x => x.id && x.id.videoId).filter(Boolean);
+            if (sIds.length) {
+              const svRes = await fetch(`${YT_API}/videos?part=snippet,contentDetails,status&id=${sIds.join(",")}&key=${encodeURIComponent(key)}`);
+              if (svRes.ok) {
+                const svJson = await svRes.json();
+                const extra = normalizeYtVideos(svJson.items || [], new Map());
+                const seen = new Set(fullList.map(x => x.id));
+                extra.forEach(x => { if (!seen.has(x.id)) fullList.push(x); });
+              }
+            }
+          }
+        }
+
+        ytFullMovies = fullList.slice(0, 16);
+        if (ytFullMovies.length) {
+          try { sessionStorage.setItem("nx_yt_full_v11", JSON.stringify(ytFullMovies)); } catch {}
+        }
+      } catch {
+        ytFullMovies = [];
+      }
+    }
+
+    function normalizeYtVideos(items, tagMap) {
+      return items
+        .filter(v => {
+          const sec = parseIsoSeconds(v.contentDetails && v.contentDetails.duration);
+          const embedOk = !v.status || v.status.embeddable !== false;
+          return embedOk && sec >= 2700; // Strictly >= 45 minutes (Full Movies only!)
+        })
+        .map(v => {
+          const sn = v.snippet || {};
+          const th = sn.thumbnails || {};
+          const img = (th.maxres || th.standard || th.high || th.medium || {}).url || FALLBACK;
+          const sec = parseIsoSeconds(v.contentDetails && v.contentDetails.duration);
+          const title = String(sn.title || "Full Movie");
+          const chTitle = String(sn.channelTitle || "Official YouTube");
+          const baseTag = tagMap.get(v.id) || (/south|dubbed|telugu|tamil/i.test(title) ? "South" : "Hindi");
+          let genre = "Action";
+          if (/comedy/i.test(title)) genre = "Comedy";
+          else if (/horror|bhoot|thriller/i.test(title)) genre = "Horror";
+          else if (/romance|love|family|drama/i.test(title)) genre = "Drama";
+          return {
+            id: "yt-" + v.id,
+            youtubeId: v.id,
+            isFullYt: true,
+            title: title,
+            year: String(sn.publishedAt || "2026").slice(0, 4),
+            duration: formatDur(sec),
+            rating: "FULL",
+            language: baseTag === "South" ? "South Hindi Dubbed" : "Hindi",
+            category: baseTag,
+            channelName: chTitle,
+            genres: ["full_yt", baseTag, "Hindi", genre],
+            poster: img,
+            backdrop: img,
+            overview: String(sn.description || "Official full-length movie streaming legally via YouTube.").slice(0, 320),
+            rightsType: "none",
+            streamUrl: "",
+            downloads: {}
+          };
+        });
+    }
+
+    /* 3. Daily Free Public Domain Movies (Internet Archive) */
     async function loadDailyArchiveMovies() {
       try {
         const dayPage = (Math.floor(Date.now() / 86400000) % 10) + 1;
@@ -1024,7 +1181,7 @@
       } catch { return movie; }
     }
 
-    /* Daily All-Type Releases (TMDB) */
+    /* 4. Daily All-Type Releases (TMDB) */
     async function loadAllTmdbDaily() {
       const key = (CFG.TMDB_API_KEY || "").trim();
       if (!key) return;
@@ -1092,7 +1249,7 @@
     window.refreshAllFeeds = async () => {
       const icon = document.getElementById("syncIcon");
       icon.classList.add("spin");
-      await Promise.all([loadDailyArchiveMovies(), loadFirestoreMovies(), loadAllTmdbDaily()]);
+      await Promise.all([loadYoutubeFullMovies(true), loadDailyArchiveMovies(), loadFirestoreMovies(), loadAllTmdbDaily()]);
       renderHero(); renderAll();
       setTimeout(() => { icon.classList.remove("spin"); toast("Feed refreshed!", "success"); }, 450);
     };
@@ -1111,7 +1268,7 @@
     }
 
     function renderHero() {
-      const pool = [...firestoreMovies.filter(m => m.featured), ...tmdbTrend.slice(0, 3), ...archiveMovies.slice(0, 3)];
+      const pool = [...firestoreMovies.filter(m => m.featured), ...ytFullMovies.slice(0, 2), ...tmdbTrend.slice(0, 2), ...archiveMovies.slice(0, 2)];
       heroSlides = pool.slice(0, 5);
       if (!heroSlides.length) return;
       heroIdx = 0; showHero(0);
@@ -1133,15 +1290,16 @@
       bg.onerror = () => bg.src = FALLBACK;
       bg.classList.add("animate"); body.classList.add("animate");
 
-      document.getElementById("heroTag").innerHTML = `<span class="live-dot"></span> ${esc(isDownloadAllowed(feat) ? VALID_RIGHTS[feat.rightsType] : "Trending Today")}`;
-      document.getElementById("heroMeta").textContent = `${feat.year || "HD"} • ${feat.language || feat.category || "Cinema"}`;
+      const tagLabel = feat.isFullYt ? "Free Full Movie • YouTube" : (isDownloadAllowed(feat) ? VALID_RIGHTS[feat.rightsType] : "Trending Today");
+      document.getElementById("heroTag").innerHTML = `<span class="live-dot"></span> ${esc(tagLabel)}`;
+      document.getElementById("heroMeta").textContent = `${feat.duration || feat.year || "HD"} • ${feat.language || feat.category || "Cinema"}`;
       document.getElementById("heroTitle").textContent = feat.title;
       document.getElementById("heroDesc").textContent = feat.overview || "";
 
       const btns = document.getElementById("heroBtns"); btns.innerHTML = "";
       const pBtn = document.createElement("button");
       pBtn.className = "btn btn-primary";
-      pBtn.textContent = feat.archiveId || feat.streamUrl ? "Watch Online" : "Watch Trailer";
+      pBtn.textContent = feat.isFullYt || feat.archiveId || feat.streamUrl ? "Watch Full Movie" : "Watch Trailer";
       pBtn.onclick = () => openMovie(feat, true, false);
       btns.appendChild(pBtn);
       if (isDownloadAllowed(feat)) {
@@ -1156,6 +1314,7 @@
     function filterAndSort(list) {
       let out = list.filter(m => {
         if (activeCat === "all") return true;
+        if (activeCat === "full_yt") return Boolean(m.isFullYt);
         if (activeCat === "downloadable") return isDownloadAllowed(m);
         return [m.category, m.language, ...(m.genres || [])].join(" ").toLowerCase().includes(activeCat.toLowerCase());
       });
@@ -1166,15 +1325,16 @@
     }
 
     function renderAll() {
-      renderGrid("dailyFreeGrid", filterAndSort(archiveMovies), "dailyFreeSection", true);
-      renderGrid("libraryGrid", filterAndSort(firestoreMovies), "librarySection", false);
-      renderGrid("trendingGrid", filterAndSort(tmdbTrend), "trendingSection", false);
-      renderGrid("hindiGrid", filterAndSort(tmdbHindi), "hindiSection", false);
-      renderGrid("southGrid", filterAndSort(tmdbSouth), "southSection", false);
-      renderGrid("nowPlayingGrid", filterAndSort(tmdbNow), "nowPlayingSection", false);
+      renderGrid("ytFullGrid", filterAndSort(ytFullMovies), "ytFullSection", false, true);
+      renderGrid("dailyFreeGrid", filterAndSort(archiveMovies), "dailyFreeSection", activeCat !== "full_yt", false);
+      renderGrid("libraryGrid", filterAndSort(firestoreMovies), "librarySection", false, false);
+      renderGrid("trendingGrid", filterAndSort(tmdbTrend), "trendingSection", false, false);
+      renderGrid("hindiGrid", filterAndSort(tmdbHindi), "hindiSection", false, false);
+      renderGrid("southGrid", filterAndSort(tmdbSouth), "southSection", false, false);
+      renderGrid("nowPlayingGrid", filterAndSort(tmdbNow), "nowPlayingSection", false, false);
     }
 
-    function renderGrid(gridId, list, secId, alwaysShow) {
+    function renderGrid(gridId, list, secId, alwaysShow, isWide) {
       const g = document.getElementById(gridId), sec = document.getElementById(secId);
       if (!list.length) {
         if (!alwaysShow) { sec.style.display = "none"; return; }
@@ -1182,30 +1342,37 @@
         return;
       }
       sec.style.display = "block"; g.innerHTML = "";
-      list.forEach((m, idx) => g.appendChild(makeCard(m, idx)));
+      list.forEach((m, idx) => g.appendChild(makeCard(m, idx, isWide)));
     }
 
-    function makeCard(m, idx = 0) {
+    function makeCard(m, idx = 0, isWide = false) {
       const el = document.createElement("article");
       el.className = "card";
       el.style.animationDelay = Math.min(idx * 30, 260) + "ms";
       const canDl = isDownloadAllowed(m), saved = watchlist.some(w => w.id === m.id);
+      const topLeftBadge = m.isFullYt
+        ? `<span class="dur-badge">${esc(m.duration || "Full HD")}</span>`
+        : `<span class="rating-badge">${esc(m.rating === "PD" ? "FREE" : "★ " + (m.rating || "7.5"))}</span>`;
+      const bottomBadge = m.isFullYt
+        ? `<span class="yt-badge">Full Movie • Free</span>`
+        : (canDl ? `<span class="rights-badge">MP4 Download</span>` : "");
+
       el.innerHTML = `
-        <div class="poster-wrap">
+        <div class="poster-wrap ${isWide || m.isFullYt ? "wide" : ""}">
           <img class="poster-img" src="${esc(m.poster || FALLBACK)}" alt="${esc(m.title)}" loading="lazy" />
           <div class="card-top">
-            <span class="rating-badge">${esc(m.rating === "PD" ? "FREE" : "★ " + (m.rating || "7.5"))}</span>
+            ${topLeftBadge}
             <button type="button" class="bm-btn ${saved ? "saved" : ""}" aria-label="Save to Watchlist">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="${saved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
             </button>
           </div>
-          ${canDl ? `<span class="rights-badge">MP4 Download</span>` : ""}
+          ${bottomBadge}
         </div>
         <div class="card-body">
           <h3 class="card-title">${esc(m.title)}</h3>
-          <div class="card-meta"><span>${esc(m.year || "")}</span><span>${esc(m.language || m.category || "HD")}</span></div>
+          <div class="card-meta"><span>${esc(m.channelName || m.year || "")}</span><span>${esc(m.language || m.category || "HD")}</span></div>
           <div class="card-btns">
-            <button type="button" class="mini play">${canDl || m.streamUrl ? "Watch" : "Trailer"}</button>
+            <button type="button" class="mini play">${m.isFullYt ? "Watch Full" : (canDl || m.streamUrl ? "Watch" : "Trailer")}</button>
             ${canDl ? `<button type="button" class="mini dl">Download</button>` : ""}
           </div>
         </div>
@@ -1222,43 +1389,50 @@
       return el;
     }
 
-    /* Movie Modal: Multi-Language Trailers + YouTube Fallback + OTT + Related + Verified Downloads */
+    /* Movie Modal: YouTube Full Movies + Multi-Language Trailers + OTT + Related + Verified Downloads */
     async function openMovie(m, autoPlay, toDl) {
       curMovie = { ...m };
       document.getElementById("modalTitle").textContent = m.title;
       document.getElementById("modalOverview").textContent = m.overview || "";
-      document.getElementById("modalMeta").innerHTML = [m.year || "HD", m.language || "English", m.category || "Movie"]
-        .map(t => `<span class="meta-pill">${esc(t)}</span>`).join("");
+      const metaItems = [m.duration || m.year || "HD", m.language || "English", m.channelName || m.category || "Movie"].filter(Boolean);
+      document.getElementById("modalMeta").innerHTML = metaItems.map(t => `<span class="meta-pill">${esc(t)}</span>`).join("");
 
       const ottBox = document.getElementById("ottBox");
       ottBox.style.display = "none"; ottBox.innerHTML = "";
 
       const ytFallback = document.getElementById("modalYtFallback");
       ytFallback.style.display = "none";
-      ytFallback.href = `https://www.youtube.com/results?search_query=${encodeURIComponent((m.title || "") + " " + (m.year || "") + " official trailer")}`;
+      if (m.youtubeId) {
+        ytFallback.href = `https://www.youtube.com/watch?v=${encodeURIComponent(m.youtubeId)}`;
+        ytFallback.textContent = "Open in YouTube";
+      } else {
+        ytFallback.href = `https://www.youtube.com/results?search_query=${encodeURIComponent((m.title || "") + " " + (m.year || "") + " official trailer")}`;
+        ytFallback.textContent = "Watch Trailer on YouTube";
+      }
 
       renderPlayerCover(curMovie);
       updateSaveBtn(curMovie.id);
       document.getElementById("modalSaveBtn").onclick = () => toggleWatchlist(curMovie);
-      document.getElementById("modalPlayBtn").onclick = () => playStream(curMovie);
+      const playBtn = document.getElementById("modalPlayBtn");
+      playBtn.textContent = m.isFullYt ? "Watch Full Movie" : (m.archiveId || m.streamUrl ? "Play Online" : "Play Trailer");
+      playBtn.onclick = () => playStream(curMovie);
       document.getElementById("modalShareBtn").onclick = () => shareMovie(curMovie);
 
       const tBtn = document.getElementById("modalTrailerBtn");
       tBtn.style.display = "none";
-      if (m.trailerKey) {
-        tBtn.style.display = "inline-flex";
-        tBtn.onclick = () => playYT(m.trailerKey);
-      } else if (m.tmdbId && CFG.TMDB_API_KEY) {
-        fetchTrailer(m.tmdbId).then(k => {
-          if (curMovie?.id !== m.id) return;
-          if (k) {
-            curMovie.trailerKey = k;
-            tBtn.style.display = "inline-flex";
-            tBtn.onclick = () => playYT(k);
-          } else {
-            ytFallback.style.display = "inline-flex";
-          }
-        });
+      if (!m.isFullYt) {
+        if (m.trailerKey) {
+          tBtn.style.display = "inline-flex";
+          tBtn.onclick = () => playYT(m.trailerKey);
+        } else if (m.tmdbId && CFG.TMDB_API_KEY) {
+          fetchTrailer(m.tmdbId).then(k => {
+            if (curMovie?.id !== m.id) return;
+            if (k) { curMovie.trailerKey = k; tBtn.style.display = "inline-flex"; tBtn.onclick = () => playYT(k); }
+            else ytFallback.style.display = "inline-flex";
+          });
+        }
+      } else {
+        ytFallback.style.display = "inline-flex";
       }
 
       if (m.tmdbId && CFG.TMDB_API_KEY) {
@@ -1312,7 +1486,7 @@
 
     function renderRelated(movie) {
       const wrap = document.getElementById("relatedWrap"), strip = document.getElementById("relatedStrip");
-      const all = [...archiveMovies, ...firestoreMovies, ...tmdbTrend, ...tmdbHindi, ...tmdbSouth];
+      const all = [...ytFullMovies, ...archiveMovies, ...firestoreMovies, ...tmdbTrend, ...tmdbHindi, ...tmdbSouth];
       const matches = all.filter(x => x.id !== movie.id && (x.category === movie.category || x.language === movie.language)).slice(0, 8);
       if (!matches.length) { wrap.style.display = "none"; return; }
       wrap.style.display = "block"; strip.innerHTML = "";
@@ -1375,7 +1549,7 @@
           <button type="button" class="big-play" id="bigPlayBtn" aria-label="Play">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
           </button>
-          <div style="position:relative;z-index:2;font-size:13.5px;font-weight:700;">${m.archiveId || m.streamUrl ? "Tap to Watch Online" : "Tap to Watch Official Trailer"}</div>
+          <div style="position:relative;z-index:2;font-size:13.5px;font-weight:700;">${m.isFullYt ? "Tap to Watch Full Movie (Official YouTube)" : (m.archiveId || m.streamUrl ? "Tap to Watch Online" : "Tap to Watch Official Trailer")}</div>
         </div>
       `;
       document.getElementById("bigPlayBtn").onclick = () => playStream(curMovie);
@@ -1384,6 +1558,10 @@
     async function playStream(m) {
       stopPlayer();
       const stage = document.getElementById("playerStage"), bar = document.getElementById("playerBar");
+      if (m.youtubeId) {
+        playYT(m.youtubeId);
+        return;
+      }
       const url = (m.streamUrl || "").trim();
       if (url) {
         if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
@@ -1430,7 +1608,6 @@
 
     function playYT(k) { stopPlayer(); document.getElementById("playerStage").innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(k)}?autoplay=1&rel=0" allowfullscreen allow="autoplay;encrypted-media"></iframe>`; }
 
-    /* Multi-language TMDB Trailer Fetcher (finds Hindi, South & older trailers better) */
     async function fetchTrailer(id) {
       try {
         const url = `${TMDB}/movie/${id}/videos?api_key=${CFG.TMDB_API_KEY}&include_video_language=hi,en,te,ta,kn,ml,null`;
@@ -1466,9 +1643,10 @@
         if (exists) { await ref.delete(); toast("Removed from Watchlist."); }
         else {
           await ref.set({
-            title: m.title, year: m.year || "", rating: m.rating || "PD", language: m.language || "English",
-            category: m.category || "Movie", poster: m.poster || "", backdrop: m.backdrop || "",
-            overview: m.overview || "", archiveId: m.archiveId || "", tmdbId: m.tmdbId || "",
+            title: m.title, year: m.year || "", duration: m.duration || "", rating: m.rating || "PD",
+            language: m.language || "English", category: m.category || "Movie", channelName: m.channelName || "",
+            poster: m.poster || "", backdrop: m.backdrop || "", overview: m.overview || "",
+            archiveId: m.archiveId || "", tmdbId: m.tmdbId || "", youtubeId: m.youtubeId || "", isFullYt: Boolean(m.isFullYt),
             streamUrl: m.streamUrl || "", rightsType: m.rightsType || "none", downloads: m.downloads || {},
             savedAt: firebase.firestore.FieldValue.serverTimestamp()
           });
@@ -1525,7 +1703,7 @@
         return;
       }
       if (!watchlist.length) { wg.innerHTML = ""; ws.innerHTML = `<div class="state-box"><h3>Watchlist is Empty</h3><p>Tap the bookmark icon on any movie to save it here.</p></div>`; }
-      else { ws.innerHTML = ""; wg.innerHTML = ""; watchlist.forEach((m, i) => wg.appendChild(makeCard(m, i))); }
+      else { ws.innerHTML = ""; wg.innerHTML = ""; watchlist.forEach((m, i) => wg.appendChild(makeCard(m, i, Boolean(m.isFullYt)))); }
 
       if (!downloads.length) { dl.innerHTML = ""; ds.innerHTML = `<div class="state-box"><h3>No Downloads Yet</h3><p>Downloads you start while signed in will appear here.</p></div>`; }
       else { ds.innerHTML = ""; dl.innerHTML = downloads.map(d => `<div class="list-item"><img class="thumb" src="${esc(d.poster || FALLBACK)}" alt="" /><div class="item-info"><h4>${esc(d.title)}</h4><p>${esc(d.quality || "MP4")}</p></div></div>`).join(""); }
@@ -1603,7 +1781,7 @@
         di.value = v; mi.value = v; dc.classList.toggle("visible", !!v); mc.classList.toggle("visible", !!v);
         clearTimeout(t);
         if (!v.trim()) { document.getElementById("searchSection").style.display = "none"; return; }
-        t = setTimeout(() => runSearch(v.trim()), 300);
+        t = setTimeout(() => runSearch(v.trim()), 320);
       };
       di.oninput = e => sync(e.target.value); mi.oninput = e => sync(e.target.value);
       dc.onclick = clearSearch; mc.onclick = clearSearch;
@@ -1619,7 +1797,7 @@
     async function runSearch(q) {
       switchTab("home");
       const low = q.toLowerCase(), map = new Map();
-      [...archiveMovies, ...firestoreMovies, ...tmdbTrend, ...tmdbHindi, ...tmdbSouth, ...tmdbNow]
+      [...ytFullMovies, ...archiveMovies, ...firestoreMovies, ...tmdbTrend, ...tmdbHindi, ...tmdbSouth, ...tmdbNow]
         .filter(m => m.title.toLowerCase().includes(low) || (m.language || "").toLowerCase().includes(low) || (m.category || "").toLowerCase().includes(low))
         .forEach(m => map.set(m.id, m));
 
@@ -1650,7 +1828,7 @@
       sec.style.display = "block";
       document.getElementById("searchHeading").textContent = `Results for "${q}" (${list.length})`;
       if (!list.length) g.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><h3>No Results Found</h3><p>Try another keyword or submit a movie request.</p></div>`;
-      else { g.innerHTML = ""; list.forEach((m, i) => g.appendChild(makeCard(m, i))); }
+      else { g.innerHTML = ""; list.forEach((m, i) => g.appendChild(makeCard(m, i, false))); }
     }
 
     window.clearSearch = () => {
