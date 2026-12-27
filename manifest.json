@@ -1,12 +1,12 @@
 {
-  "name": "Nexitecinema — Watch & Download HD Movies",
+  "name": "Nexitecinema — Stream & Download HD",
   "short_name": "Nexitecinema",
-  "description": "Daily updated movies, online HD player, and direct multi-quality downloads.",
+  "description": "Watch and download authorized, Creative Commons, and public domain HD cinema.",
   "start_url": "/index.html",
   "display": "standalone",
-  "background_color": "#F5F7FB",
+  "background_color": "#0F172A",
   "theme_color": "#FFFFFF",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "icons": [
     {
       "src": "icon-192.png",
