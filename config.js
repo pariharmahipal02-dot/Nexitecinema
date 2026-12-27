@@ -13,7 +13,7 @@ window.NEXITE_CONFIG = {
   // 1. APP BRANDING
   APP_NAME: "Nexitecinema",
   APP_TAGLINE: "Daily New Movies • Watch Online & Download HD",
-  LOGO_URL: "assets/logo.svg",
+  LOGO_URL: "",
   ANNOUNCEMENT_TEXT: "Daily new trending movies auto-update hoti hain! Watchlist aur 1-tap HD download ab live hai.",
   TELEGRAM_URL: "https://t.me/mahipalparihar",
   INSTAGRAM_URL: "https://instagram.com/nexiteofficial",
@@ -28,21 +28,21 @@ window.NEXITE_CONFIG = {
   // 3. FIREBASE CONFIGURATION (Real Login + Cloud Movies + Admin Sync ke liye)
   // Firebase Console se copy karke yahan paste karein:
   FIREBASE: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: "AIzaSyCJdFHq5nBkPnD-TT2TPpP7q-dBdtgC_zM",
+    authDomain: "http://nexitecinema.firebaseapp.com",
+    projectId: "nexitecinema",
+    storageBucket: "http://nexitecinema.firebasestorage.app",
+    messagingSenderId: "688328586179",
+    appId: "1:688328586179:web:6df04554b41634092a8376"
   },
 
   // 4. ADMIN ACCESS SETTINGS
   // Yahan apna Gmail dalein (small letters mein) jo admin.html access kar sake
   ADMIN_EMAILS: [
-    "admin@nexitecinema.in"
+    "pariharmahipal02@gmail.com"
   ],
   // Local/Fallback Admin PIN (Jab tak Firebase setup na ho, is PIN se admin panel test kar sakte hain)
-  ADMIN_PIN: "2026"
+  ADMIN_PIN: "Mahipal@2008"
 };
 
 /**
