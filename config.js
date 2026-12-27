@@ -27,6 +27,6 @@ window.NEXITE_CONFIG = {
   // 3. Admin UID (Firebase Console -> Authentication -> Users se apna Google UID copy karein)
   // Note: Asli security Firestore Rules mein verify hoti hai; ye sirf UI button dikhane ke liye hai.
   ADMIN_UIDS: [
-    "PASTE_YOUR_ADMIN_UID_HERE"
+    "cgTJvyZ8G0eLeEdnHh1ajwRiq3i1"
   ]
 };
