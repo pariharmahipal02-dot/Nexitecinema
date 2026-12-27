@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#FFFFFF" />
   <title>Admin — Nexitecinema</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230F172A'/%3E%3Crect x='11' y='16' width='7.5' height='32' fill='%23FFFFFF'/%3E%3Crect x='30.5' y='16' width='7.5' height='32' fill='%23FFFFFF'/%3E%3Cpolygon points='11,16 18.5,16 38,48 30.5,48' fill='%23E11D2E'/%3E%3Cpolygon points='42.5,22.5 54.5,32 42.5,41.5' fill='%23E11D2E'/%3E%3C/svg%3E" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     :root { --bg:#F6F8FC; --border:rgba(15,23,42,.09); --brand:#E11D2E; --ink:#0F172A; --ink2:#475569; }
@@ -17,10 +17,8 @@
     .container { max-width:1040px; margin:0 auto; padding:0 16px; }
     header { background:#FFF; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:50; }
     .hd { height:64px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
-    .hd img { height:34px; }
     .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:10px; padding:10px 16px; font-size:13.5px; font-weight:600; cursor:pointer; border:none; }
     .btn-primary { background:var(--brand); color:#FFF; }
-    .btn-dark { background:var(--ink); color:#FFF; }
     .btn-ghost { background:#FFF; color:var(--ink); border:1px solid rgba(15,23,42,.16); }
     .card { background:#FFF; border:1px solid var(--border); border-radius:18px; padding:22px; margin-bottom:20px; }
     .tabs { display:flex; gap:8px; overflow-x:auto; margin-bottom:16px; }
@@ -48,7 +46,17 @@
 <body>
   <header>
     <div class="container hd">
-      <a href="index.html"><img src="logo.svg" alt="Nexitecinema" /></a>
+      <a href="index.html">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 56" fill="none" style="height:36px;width:auto;display:block;" aria-label="Nexitecinema">
+          <rect x="2" y="4" width="48" height="48" rx="12" fill="#0F172A"/>
+          <rect x="10.2" y="16" width="5.6" height="24" fill="#FFFFFF"/>
+          <rect x="24.8" y="16" width="5.6" height="24" fill="#FFFFFF"/>
+          <polygon points="10.2,16 15.8,16 30.4,40 24.8,40" fill="#E11D2E"/>
+          <polygon points="34,20.8 43,28 34,35.2" fill="#E11D2E"/>
+          <text x="62" y="32" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="21" font-weight="800" letter-spacing="-0.4" fill="#0F172A">NEXITE<tspan fill="#E11D2E">CINEMA</tspan></text>
+          <text x="63" y="44" font-family="Inter, Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="1.4" fill="#64748B">ADMIN PANEL</text>
+        </svg>
+      </a>
       <div style="display:flex;gap:8px;align-items:center;">
         <a href="index.html" class="btn btn-ghost">Live Site</a>
         <button type="button" class="btn btn-ghost" id="signOutBtn" style="display:none;color:var(--brand);" onclick="signOutAdmin()">Sign Out</button>
@@ -57,10 +65,9 @@
   </header>
 
   <main class="container" style="margin-top:24px;">
-    <!-- Google-Only Admin Auth Gate (No PIN) -->
     <section id="authGate" class="card" style="max-width:440px;margin:32px auto;text-align:center;">
-      <h2 style="font-size:20px;margin-bottom:8px;">Admin Authentication</h2>
-      <p style="font-size:13.5px;color:var(--ink2);margin-bottom:18px;">Sign in with your authorized Google account. Admin access is verified via Firebase UID in Firestore Security Rules.</p>
+      <h2 style="font-size:20px;margin-bottom:8px;">Admin Sign In</h2>
+      <p style="font-size:13.5px;color:var(--ink2);margin-bottom:18px;">Sign in with your authorized Google account. Admin UID is enforced by Firestore Security Rules.</p>
       <div id="gateErr" class="alert"></div>
       <button type="button" class="btn btn-primary" style="width:100%;height:46px;" onclick="loginGoogleAdmin()">Sign in with Google</button>
     </section>
@@ -68,74 +75,58 @@
     <div id="dash" style="display:none;">
       <div class="tabs">
         <button class="tab active" data-t="add" onclick="openTab('add',this)">Publish Movie</button>
-        <button class="tab" data-t="movies" onclick="openTab('movies',this)">Manage Library (<span id="cMovies">0</span>)</button>
+        <button class="tab" data-t="movies" onclick="openTab('movies',this)">Library (<span id="cMovies">0</span>)</button>
         <button class="tab" data-t="requests" onclick="openTab('requests',this)">Requests (<span id="cReqs">0</span>)</button>
-        <button class="tab" data-t="messages" onclick="openTab('messages',this)">Contact Messages (<span id="cMsgs">0</span>)</button>
-        <button class="tab" data-t="settings" onclick="openTab('settings',this)">Site Settings</button>
+        <button class="tab" data-t="messages" onclick="openTab('messages',this)">Messages (<span id="cMsgs">0</span>)</button>
+        <button class="tab" data-t="settings" onclick="openTab('settings',this)">Settings</button>
       </div>
 
-      <!-- TAB: ADD / EDIT MOVIE -->
       <section id="tab-add" class="card">
         <h3 style="margin-bottom:14px;">Publish Movie to Firestore</h3>
         <form id="movieForm" onsubmit="saveMovie(event)">
           <input type="hidden" id="editId" value="" />
           <div class="grid-2">
             <div class="group"><label>Movie Title *</label><input id="mTitle" class="ctrl" required /></div>
-            <div class="group"><label>TMDB ID (Optional)</label><input id="mTmdb" class="ctrl" /></div>
-          </div>
-          <div class="grid-2">
             <div class="group"><label>Year</label><input id="mYear" class="ctrl" value="2026" /></div>
-            <div class="group"><label>Rating</label><input id="mRating" class="ctrl" value="8.0" /></div>
           </div>
           <div class="grid-2">
             <div class="group"><label>Language</label><input id="mLang" class="ctrl" value="Hindi" /></div>
-            <div class="group"><label>Category</label><select id="mCat" class="ctrl"><option value="Hindi">Hindi</option><option value="Action">Action</option><option value="Sci-Fi">Sci-Fi</option><option value="Thriller">Thriller</option><option value="Comedy">Comedy</option><option value="Animation">Animation</option></select></div>
+            <div class="group"><label>Category</label><select id="mCat" class="ctrl"><option value="Action">Action</option><option value="Comedy">Comedy</option><option value="Drama">Drama</option><option value="Sci-Fi">Sci-Fi</option><option value="Horror">Horror</option></select></div>
           </div>
           <div class="grid-2">
             <div class="group"><label>Poster URL *</label><input id="mPoster" type="url" class="ctrl" required /></div>
             <div class="group"><label>Backdrop URL</label><input id="mBackdrop" type="url" class="ctrl" /></div>
           </div>
           <div class="group"><label>Overview</label><textarea id="mOverview" class="ctrl" rows="3"></textarea></div>
-
-          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
-          <h4 style="color:var(--brand);margin-bottom:12px;">Streaming &amp; Rights-Verified Downloads</h4>
-
           <div class="group">
             <label>Download Rights Verification *</label>
             <select id="mRights" class="ctrl" onchange="toggleDownloadFields()">
               <option value="none">No Download Rights (Hide Download Button)</option>
-              <option value="own">Original / Owned Content (Show Download Button)</option>
-              <option value="cc">Creative Commons Licensed (Show Download Button)</option>
-              <option value="public_domain">Public Domain (Show Download Button)</option>
+              <option value="own">Original / Owned (Show Download)</option>
+              <option value="cc">Creative Commons (Show Download)</option>
+              <option value="public_domain">Public Domain (Show Download)</option>
             </select>
           </div>
-
           <div class="grid-2">
             <div class="group"><label>Stream URL (.mp4 / .m3u8 / embed)</label><input id="mStream" type="url" class="ctrl" /></div>
             <div class="group"><label>YouTube Trailer ID</label><input id="mTrailer" class="ctrl" /></div>
           </div>
-
           <div id="dlFieldsWrap" style="display:none;">
             <div class="grid-2">
-              <div class="group"><label>480p Direct File URL</label><input id="mDl480" type="url" class="ctrl" /></div>
-              <div class="group"><label>480p Size</label><input id="mSize480" class="ctrl" value="450 MB" /></div>
+              <div class="group"><label>720p Direct MP4 URL</label><input id="mDl720" type="url" class="ctrl" /></div>
+              <div class="group"><label>720p Size</label><input id="mSize720" class="ctrl" value="700 MB" /></div>
             </div>
             <div class="grid-2">
-              <div class="group"><label>720p Direct File URL</label><input id="mDl720" type="url" class="ctrl" /></div>
-              <div class="group"><label>720p Size</label><input id="mSize720" class="ctrl" value="1.1 GB" /></div>
-            </div>
-            <div class="grid-2">
-              <div class="group"><label>1080p Direct File URL</label><input id="mDl1080" type="url" class="ctrl" /></div>
-              <div class="group"><label>1080p Size</label><input id="mSize1080" class="ctrl" value="2.2 GB" /></div>
+              <div class="group"><label>1080p Direct MP4 URL</label><input id="mDl1080" type="url" class="ctrl" /></div>
+              <div class="group"><label>1080p Size</label><input id="mSize1080" class="ctrl" value="1.5 GB" /></div>
             </div>
           </div>
-
           <div class="group" style="display:flex;align-items:center;gap:8px;">
             <input type="checkbox" id="mFeatured" style="width:18px;height:18px;" />
             <label for="mFeatured" style="margin:0;">Feature in Hero Banner</label>
           </div>
           <div style="display:flex;gap:10px;">
-            <button type="submit" class="btn btn-primary" id="saveBtn">Publish to Firestore</button>
+            <button type="submit" class="btn btn-primary" id="saveBtn">Publish Movie</button>
             <button type="button" class="btn btn-ghost" onclick="resetForm()">Reset</button>
           </div>
         </form>
@@ -153,7 +144,7 @@
             <div class="group"><label>Telegram URL</label><input id="sTg" type="url" class="ctrl" /></div>
             <div class="group"><label>Instagram URL</label><input id="sIg" type="url" class="ctrl" /></div>
           </div>
-          <button type="submit" class="btn btn-primary">Save to Firestore</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
         </form>
       </section>
     </div>
@@ -167,23 +158,13 @@
     let db = null, auth = null, movies = [], reqs = [], msgs = [];
 
     document.addEventListener("DOMContentLoaded", () => {
-      if (!CFG.FIREBASE?.apiKey || !CFG.FIREBASE?.projectId) {
-        showGateErr("Firebase config missing in config.js. Add your Firebase keys first.");
-        return;
-      }
+      if (!CFG.FIREBASE?.apiKey || !CFG.FIREBASE?.projectId) { showErr("Add your Firebase keys in config.js first."); return; }
       if (!firebase.apps.length) firebase.initializeApp(CFG.FIREBASE);
-      db = firebase.firestore();
-      auth = firebase.auth();
+      db = firebase.firestore(); auth = firebase.auth();
       auth.getRedirectResult().catch(() => {});
-
       auth.onAuthStateChanged(async u => {
         if (!u) { showGate(); return; }
-        const allowed = (CFG.ADMIN_UIDS || []).includes(u.uid);
-        if (!allowed) {
-          showGateErr("Access denied. Your UID (" + u.uid + ") is not authorized as Admin.");
-          await auth.signOut();
-          return;
-        }
+        if (!(CFG.ADMIN_UIDS || []).includes(u.uid)) { showErr("Access denied. UID (" + u.uid + ") is not authorized."); await auth.signOut(); return; }
         document.getElementById("authGate").style.display = "none";
         document.getElementById("dash").style.display = "block";
         document.getElementById("signOutBtn").style.display = "inline-flex";
@@ -191,124 +172,103 @@
       });
     });
 
-    function showGate() {
-      document.getElementById("authGate").style.display = "block";
-      document.getElementById("dash").style.display = "none";
-      document.getElementById("signOutBtn").style.display = "none";
-    }
-    function showGateErr(msg) {
-      const e = document.getElementById("gateErr");
-      e.textContent = msg; e.className = "alert err";
-    }
+    function showGate() { document.getElementById("authGate").style.display = "block"; document.getElementById("dash").style.display = "none"; document.getElementById("signOutBtn").style.display = "none"; }
+    function showErr(m) { const e = document.getElementById("gateErr"); e.textContent = m; e.className = m ? "alert err" : "alert"; }
 
     window.loginGoogleAdmin = async () => {
-      if (!auth) return;
-      document.getElementById("gateErr").className = "alert";
-      const provider = new firebase.auth.GoogleAuthProvider();
-      try { await auth.signInWithPopup(provider); }
-      catch (e) {
-        if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(e.code)) await auth.signInWithRedirect(provider);
-        else showGateErr(e.message || "Google sign-in failed.");
+      if (!auth) return; showErr("");
+      const p = new firebase.auth.GoogleAuthProvider();
+      try { await auth.signInWithPopup(p); } catch (e) {
+        if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(e.code)) await auth.signInWithRedirect(p);
+        else showErr(e.message || "Google sign-in failed.");
       }
     };
     window.signOutAdmin = async () => { if (auth) await auth.signOut(); };
+    window.toggleDownloadFields = () => { document.getElementById("dlFieldsWrap").style.display = document.getElementById("mRights").value === "none" ? "none" : "block"; };
 
-    window.toggleDownloadFields = () => {
-      document.getElementById("dlFieldsWrap").style.display = document.getElementById("mRights").value === "none" ? "none" : "block";
-    };
-
-    window.openTab = (t, btn) => {
+    window.openTab = (t, b) => {
       ["add", "movies", "requests", "messages", "settings"].forEach(k => document.getElementById("tab-" + k).style.display = k === t ? "block" : "none");
-      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      if (b) b.classList.add("active");
     };
 
     async function loadAll() {
       try {
-        const [mSnap, rSnap, cSnap, sDoc] = await Promise.all([
+        const [ms, rs, cs, sd] = await Promise.all([
           db.collection("movies").orderBy("createdAt", "desc").get(),
           db.collection("requests").orderBy("createdAt", "desc").get(),
           db.collection("contact_messages").orderBy("createdAt", "desc").get(),
           db.collection("settings").doc("branding").get()
         ]);
-        movies = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        reqs = rSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        msgs = cSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        movies = ms.docs.map(d => ({ id: d.id, ...d.data() }));
+        reqs = rs.docs.map(d => ({ id: d.id, ...d.data() }));
+        msgs = cs.docs.map(d => ({ id: d.id, ...d.data() }));
         document.getElementById("cMovies").textContent = movies.length;
         document.getElementById("cReqs").textContent = reqs.length;
         document.getElementById("cMsgs").textContent = msgs.length;
         renderMovies(); renderReqs(); renderMsgs();
-        const s = sDoc.exists ? sDoc.data() : CFG;
+        const s = sd.exists ? sd.data() : CFG;
         document.getElementById("sName").value = s.APP_NAME || "Nexitecinema";
         document.getElementById("sTg").value = s.TELEGRAM_URL || "";
         document.getElementById("sIg").value = s.INSTAGRAM_URL || "";
-      } catch (err) {
-        toast("Firestore permission denied. Verify your Admin UID in Firestore Rules.");
-      }
+      } catch { toast("Permission denied. Check Admin UID in Firestore Rules."); }
     }
 
     window.saveMovie = async e => {
       e.preventDefault();
-      const editId = document.getElementById("editId").value;
-      const rights = document.getElementById("mRights").value;
-      const downloads = {};
+      const id = document.getElementById("editId").value, rights = document.getElementById("mRights").value, dl = {};
       if (rights !== "none") {
-        const u4 = document.getElementById("mDl480").value.trim(), u7 = document.getElementById("mDl720").value.trim(), u10 = document.getElementById("mDl1080").value.trim();
-        if (u4) downloads["480p"] = { url: u4, size: document.getElementById("mSize480").value.trim() || "450 MB" };
-        if (u7) downloads["720p"] = { url: u7, size: document.getElementById("mSize720").value.trim() || "1.1 GB" };
-        if (u10) downloads["1080p"] = { url: u10, size: document.getElementById("mSize1080").value.trim() || "2.2 GB" };
+        const u7 = document.getElementById("mDl720").value.trim(), u10 = document.getElementById("mDl1080").value.trim();
+        if (u7) dl["720p HD"] = { url: u7, size: document.getElementById("mSize720").value.trim() || "700 MB" };
+        if (u10) dl["1080p HD"] = { url: u10, size: document.getElementById("mSize1080").value.trim() || "1.5 GB" };
       }
-      const cat = document.getElementById("mCat").value;
+      const cat = document.getElementById("mCat").value, poster = document.getElementById("mPoster").value.trim();
       const obj = {
-        title: document.getElementById("mTitle").value.trim(),
-        tmdbId: document.getElementById("mTmdb").value.trim(),
-        year: document.getElementById("mYear").value.trim() || "2026",
-        rating: document.getElementById("mRating").value.trim() || "8.0",
-        language: document.getElementById("mLang").value.trim() || "Hindi",
-        category: cat, genres: [cat],
-        poster: document.getElementById("mPoster").value.trim(),
-        backdrop: document.getElementById("mBackdrop").value.trim() || document.getElementById("mPoster").value.trim(),
-        overview: document.getElementById("mOverview").value.trim(),
-        streamUrl: document.getElementById("mStream").value.trim(),
-        trailerKey: document.getElementById("mTrailer").value.trim(),
-        rightsType: rights, downloads,
-        featured: document.getElementById("mFeatured").checked,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        title: document.getElementById("mTitle").value.trim(), year: document.getElementById("mYear").value.trim() || "2026",
+        rating: "8.0", language: document.getElementById("mLang").value.trim() || "Hindi", category: cat, genres: [cat],
+        poster, backdrop: document.getElementById("mBackdrop").value.trim() || poster, overview: document.getElementById("mOverview").value.trim(),
+        streamUrl: document.getElementById("mStream").value.trim(), trailerKey: document.getElementById("mTrailer").value.trim(),
+        rightsType: rights, downloads: dl, featured: document.getElementById("mFeatured").checked,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
       try {
-        editId ? await db.collection("movies").doc(editId).set(obj, { merge: true }) : await db.collection("movies").add(obj);
-        resetForm(); await loadAll();
-        toast(editId ? "Movie updated!" : "Movie published!", "ok");
-      } catch (err) { toast("Write denied: " + err.message); }
+        if (id) {
+          await db.collection("movies").doc(id).set(obj, { merge: true });
+        } else {
+          obj.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+          await db.collection("movies").add(obj);
+        }
+        resetForm(); await loadAll(); toast(id ? "Updated!" : "Published!", "ok");
+      } catch (err) { toast("Failed: " + err.message); }
     };
 
     window.resetForm = () => {
       document.getElementById("movieForm").reset();
       document.getElementById("editId").value = "";
-      document.getElementById("saveBtn").textContent = "Publish to Firestore";
+      document.getElementById("saveBtn").textContent = "Publish Movie";
       toggleDownloadFields();
     };
 
     function renderMovies() {
       const w = document.getElementById("moviesList"); w.innerHTML = "";
-      if (!movies.length) { w.innerHTML = "<p>No movies published yet.</p>"; return; }
+      if (!movies.length) { w.innerHTML = "<p>No custom movies yet.</p>"; return; }
       movies.forEach(m => {
         const r = document.createElement("div"); r.className = "row";
-        r.innerHTML = `<img class="thumb" src="${esc(m.poster)}" alt="" /><div style="flex:1;min-width:0;"><h4>${esc(m.title)} (${esc(m.year)})</h4><p style="font-size:12px;color:var(--ink2);">Rights: ${esc(m.rightsType || "none")}</p></div>`;
-        const eBtn = document.createElement("button"); eBtn.className = "btn btn-ghost"; eBtn.textContent = "Edit"; eBtn.onclick = () => fillEdit(m);
-        const dBtn = document.createElement("button"); dBtn.className = "btn btn-ghost"; dBtn.style.color = "var(--brand)"; dBtn.textContent = "Delete"; dBtn.onclick = async () => { if (confirm("Delete movie?")) { await db.collection("movies").doc(m.id).delete(); await loadAll(); toast("Deleted."); } };
-        r.append(eBtn, dBtn); w.appendChild(r);
+        r.innerHTML = `<img class="thumb" src="${esc(m.poster)}" alt="" /><div style="flex:1;min-width:0;"><h4>${esc(m.title)}</h4><p style="font-size:12px;color:#475569;">Rights: ${esc(m.rightsType || "none")}</p></div>`;
+        const editBtn = document.createElement("button"); editBtn.className = "btn btn-ghost"; editBtn.textContent = "Edit";
+        editBtn.onclick = () => fillEdit(m);
+        const del = document.createElement("button"); del.className = "btn btn-ghost"; del.style.color = "#E11D2E"; del.textContent = "Delete";
+        del.onclick = async () => { if (confirm("Delete?")) { await db.collection("movies").doc(m.id).delete(); await loadAll(); toast("Deleted."); } };
+        r.append(editBtn, del); w.appendChild(r);
       });
     }
 
     function fillEdit(m) {
       document.getElementById("editId").value = m.id;
       document.getElementById("mTitle").value = m.title || "";
-      document.getElementById("mTmdb").value = m.tmdbId || "";
       document.getElementById("mYear").value = m.year || "2026";
-      document.getElementById("mRating").value = m.rating || "8.0";
       document.getElementById("mLang").value = m.language || "Hindi";
-      document.getElementById("mCat").value = m.category || "Hindi";
+      document.getElementById("mCat").value = m.category || "Action";
       document.getElementById("mPoster").value = m.poster || "";
       document.getElementById("mBackdrop").value = m.backdrop || "";
       document.getElementById("mOverview").value = m.overview || "";
@@ -316,9 +276,11 @@
       document.getElementById("mTrailer").value = m.trailerKey || "";
       document.getElementById("mRights").value = m.rightsType || "none";
       toggleDownloadFields();
-      document.getElementById("mDl480").value = m.downloads?.["480p"]?.url || "";
-      document.getElementById("mDl720").value = m.downloads?.["720p"]?.url || "";
-      document.getElementById("mDl1080").value = m.downloads?.["1080p"]?.url || "";
+      const dl = m.downloads || {};
+      document.getElementById("mDl720").value = dl["720p HD"]?.url || dl["720p"]?.url || "";
+      document.getElementById("mSize720").value = dl["720p HD"]?.size || dl["720p"]?.size || "700 MB";
+      document.getElementById("mDl1080").value = dl["1080p HD"]?.url || dl["1080p"]?.url || "";
+      document.getElementById("mSize1080").value = dl["1080p HD"]?.size || dl["1080p"]?.size || "1.5 GB";
       document.getElementById("mFeatured").checked = Boolean(m.featured);
       document.getElementById("saveBtn").textContent = "Update Movie";
       openTab("add", document.querySelector('.tab[data-t="add"]'));
@@ -327,11 +289,12 @@
 
     function renderReqs() {
       const w = document.getElementById("reqsList"); w.innerHTML = "";
-      if (!reqs.length) { w.innerHTML = "<p>No movie requests yet.</p>"; return; }
+      if (!reqs.length) { w.innerHTML = "<p>No requests yet.</p>"; return; }
       reqs.forEach(q => {
         const r = document.createElement("div"); r.className = "row";
-        r.innerHTML = `<div style="flex:1;"><h4>${esc(q.title)} (${esc(q.year)})</h4><p style="font-size:12px;color:var(--ink2);">${esc(q.language)} • ${esc(q.email || "")}</p></div>`;
-        const b = document.createElement("button"); b.className = "btn btn-ghost"; b.textContent = "Done"; b.onclick = async () => { await db.collection("requests").doc(q.id).delete(); await loadAll(); toast("Resolved.", "ok"); };
+        r.innerHTML = `<div style="flex:1;"><h4>${esc(q.title)} (${esc(q.year)})</h4><p style="font-size:12px;color:#475569;">${esc(q.email || "")}</p></div>`;
+        const b = document.createElement("button"); b.className = "btn btn-ghost"; b.textContent = "Done";
+        b.onclick = async () => { await db.collection("requests").doc(q.id).delete(); await loadAll(); toast("Done.", "ok"); };
         r.appendChild(b); w.appendChild(r);
       });
     }
@@ -341,8 +304,9 @@
       if (!msgs.length) { w.innerHTML = "<p>No contact messages yet.</p>"; return; }
       msgs.forEach(m => {
         const r = document.createElement("div"); r.className = "row";
-        r.innerHTML = `<div style="flex:1;"><h4>${esc(m.subject)} — ${esc(m.name)}</h4><p style="font-size:12px;color:var(--ink2);">${esc(m.email)}</p><p style="font-size:13px;margin-top:4px;">${esc(m.message)}</p></div>`;
-        const b = document.createElement("button"); b.className = "btn btn-ghost"; b.textContent = "Delete"; b.onclick = async () => { await db.collection("contact_messages").doc(m.id).delete(); await loadAll(); toast("Message removed."); };
+        r.innerHTML = `<div style="flex:1;"><h4>${esc(m.subject)} — ${esc(m.name)}</h4><p style="font-size:12px;color:#475569;">${esc(m.email)}</p><p style="font-size:13px;margin-top:4px;">${esc(m.message)}</p></div>`;
+        const b = document.createElement("button"); b.className = "btn btn-ghost"; b.textContent = "Delete";
+        b.onclick = async () => { await db.collection("contact_messages").doc(m.id).delete(); await loadAll(); toast("Deleted."); };
         r.appendChild(b); w.appendChild(r);
       });
     }
@@ -355,15 +319,11 @@
           TELEGRAM_URL: document.getElementById("sTg").value.trim(),
           INSTAGRAM_URL: document.getElementById("sIg").value.trim()
         }, { merge: true });
-        toast("Settings saved!", "ok");
-      } catch (err) { toast("Save failed: " + err.message); }
+        toast("Saved!", "ok");
+      } catch (err) { toast("Failed: " + err.message); }
     };
 
-    function toast(msg, type = "") {
-      const w = document.getElementById("toastWrap"), d = document.createElement("div");
-      d.className = "toast " + type; d.textContent = msg; w.appendChild(d);
-      setTimeout(() => d.remove(), 3200);
-    }
+    function toast(m, t = "") { const w = document.getElementById("toastWrap"), d = document.createElement("div"); d.className = "toast " + t; d.textContent = m; w.appendChild(d); setTimeout(() => d.remove(), 3200); }
     function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[m]); }
   })();
   </script>
