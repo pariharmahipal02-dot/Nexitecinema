@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>Contact — Nexitecinema</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Inter',system-ui,sans-serif; background:#F6F8FC; color:#0F172A; line-height:1.6; }
+    header { background:#FFF; border-bottom:1px solid rgba(15,23,42,.08); padding:14px 20px; }
+    .nav { max-width:720px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; }
+    .nav img { height:34px; }
+    .back { font-size:13.5px; font-weight:600; color:#E11D2E; text-decoration:none; }
+    main { max-width:720px; margin:28px auto 48px; padding:0 16px; }
+    .card { background:#FFF; border:1px solid rgba(15,23,42,.08); border-radius:18px; padding:28px; }
+    h1 { font-family:'Plus Jakarta Sans',sans-serif; font-size:25px; margin-bottom:6px; }
+    p.sub { font-size:14px; color:#475569; margin-bottom:20px; }
+    .group { margin-bottom:14px; }
+    label { display:block; font-size:13px; font-weight:700; margin-bottom:6px; }
+    input, textarea { width:100%; padding:11px 13px; border:1.5px solid rgba(15,23,42,.15); border-radius:10px; font-family:inherit; font-size:14px; }
+    input:focus, textarea:focus { outline:none; border-color:#E11D2E; }
+    button { background:#E11D2E; color:#FFF; border:none; border-radius:11px; padding:12px 20px; font-size:14px; font-weight:700; cursor:pointer; width:100%; }
+    button:disabled { opacity:.6; cursor:not-allowed; }
+    .msg { display:none; padding:12px; border-radius:10px; font-size:13.5px; font-weight:600; margin-bottom:14px; }
+    .msg.ok { display:block; background:#ECFDF5; color:#065F46; border:1px solid #A7F3D0; }
+    .msg.err { display:block; background:#FEF2F2; color:#991B1B; border:1px solid #FECACA; }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <header><div class="nav"><a href="index.html"><img src="logo.svg" alt="Nexitecinema" /></a><a href="index.html" class="back">&larr; Back to Home</a></div></header>
+  <main>
+    <section class="card">
+      <h1>Contact Us</h1>
+      <p class="sub">Have a question, copyright/DMCA notice, or feedback? Send us a message below or email <strong id="emailText">support@nexitecinema.in</strong>.</p>
+      <div id="statusMsg" class="msg"></div>
+      <form id="contactForm">
+        <div class="group"><label for="cName">Your Name *</label><input id="cName" type="text" required placeholder="Full name" /></div>
+        <div class="group"><label for="cEmail">Email Address *</label><input id="cEmail" type="email" required placeholder="you@example.com" /></div>
+        <div class="group"><label for="cSubject">Subject</label><input id="cSubject" type="text" placeholder="General inquiry / DMCA / Support" /></div>
+        <div class="group"><label for="cMessage">Message *</label><textarea id="cMessage" rows="4" required placeholder="Write your message here..."></textarea></div>
+        <button type="submit" id="sendBtn">Send Message</button>
+      </form>
+    </section>
+  </main>
+  <script src="config.js"></script>
+  <script>
+    const CFG = window.NEXITE_CONFIG || {};
+    if (CFG.CONTACT_EMAIL) document.getElementById("emailText").textContent = CFG.CONTACT_EMAIL;
+    let db = null;
+    try {
+      if (CFG.FIREBASE?.apiKey && CFG.FIREBASE?.projectId) {
+        if (!firebase.apps.length) firebase.initializeApp(CFG.FIREBASE);
+        db = firebase.firestore();
+      }
+    } catch {}
+
+    document.getElementById("contactForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const box = document.getElementById("statusMsg"), btn = document.getElementById("sendBtn");
+      box.className = "msg";
+      if (!db) {
+        box.className = "msg err";
+        box.textContent = "Contact form requires Firebase configuration. Please email " + (CFG.CONTACT_EMAIL || "support@nexitecinema.in") + " directly.";
+        return;
+      }
+      btn.disabled = true; btn.textContent = "Sending...";
+      try {
+        await db.collection("contact_messages").add({
+          name: document.getElementById("cName").value.trim(),
+          email: document.getElementById("cEmail").value.trim(),
+          subject: document.getElementById("cSubject").value.trim() || "General",
+          message: document.getElementById("cMessage").value.trim(),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        e.target.reset();
+        box.className = "msg ok";
+        box.textContent = "Message sent successfully. We will get back to you soon.";
+      } catch (err) {
+        box.className = "msg err";
+        box.textContent = "Could not send message right now. Please try again later.";
+      } finally {
+        btn.disabled = false; btn.textContent = "Send Message";
+      }
+    });
+  </script>
+</body>
+</html>
